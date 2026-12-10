@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>우리 아이의 강점 지능 찾기</title>
+    
+    <!-- Google Fonts: Pretendard & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- html2canvas CDN (결과지 이미지 저장용) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                        title: ['"Jua"', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FDFBF7',
+                        softMint: '#E6F5F0',
+                        mint: '#2BB694',
+                        darkMint: '#1E8E72',
+                        softCoral: '#FFF0ED',
+                        coral: '#FF7B6B',
+                        softYellow: '#FFF9E6',
+                        mustard: '#F5B82E',
+                        warmGray: '#5C5752',
+                        darkBrown: '#332F2C'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F4EFE6;
+            color: #332F2C;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 모바일 세로 앱 컨테이너 프레임 */
+        .mobile-shell {
+            width: 100%;
+            max-width: 440px;
+            min-height: 100dvh;
+            margin: 0 auto;
+            background-color: #FDFBF7;
+            box-shadow: 0 0 40px rgba(51, 47, 44, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        /* 부드러운 전환 애니메이션 */
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 리커트 척도 라디오 버튼 커스텀 스타일 */
+        .likert-btn {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .likert-btn:active {
+            transform: scale(0.92);
+        }
+        .likert-btn.selected {
+            background-color: #2BB694;
+            color: white;
+            border-color: #2BB694;
+            box-shadow: 0 4px 12px rgba(43, 182, 148, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* 인쇄 전용 스타일 */
+        @media print {
+            body {
+                background-color: white !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #result-capture-area {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            .print-break-inside-avoid {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="selection:bg-mint selection:text-white">
+
+    <!-- 스마트폰 세로 화면 기준 앱 래퍼 -->
+    <div class="mobile-shell">
+
+        <!-- 상단 네비게이션 바 (인쇄 시 숨김) -->
+        <header class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/70 shadow-2xs">
+            <div class="px-4 h-14 flex items-center justify-between">
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="resetTest()">
+                    <div class="w-8 h-8 rounded-xl bg-softMint flex items-center justify-center text-mint text-lg shrink-0">
+                        <i class="ph-fill ph-plant"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-title text-lg text-darkBrown leading-none">우리 아이의 강점 지능 찾기</h1>
+                        <p class="text-[10px] text-warmGray mt-0.5">유아 관찰 발달 검사</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 메인 컨텐츠 영역 -->
+        <main class="flex-grow w-full px-4 py-5">
+
+            <!-- =========================================================
+                 [화면 1] 학부모 시작 화면 (아이 정보 입력)
+            ========================================================= -->
+            <section id="view-intro" class="fade-in">
+                <div class="bg-white rounded-3xl p-5 shadow-md border border-stone-100">
+                    <!-- 상단 일러스트 배너 -->
+                    <div class="bg-gradient-to-br from-softMint via-softYellow to-softCoral rounded-2xl p-4 mb-5 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="inline-block bg-white/85 text-darkMint text-[11px] font-bold px-2 py-0.5 rounded-md mb-1.5">
+                                하워드 가드너 다중지능 이론
+                            </span>
+                            <h2 class="font-title text-2xl text-darkBrown leading-tight">
+                                우리 아이의<br>강점 지능 찾기
+                            </h2>
+                        </div>
+                        <div class="text-4xl select-none shrink-0">🎨🧩🎵</div>
+                    </div>
+
+                    <p class="text-xs leading-relaxed text-warmGray mb-5">
+                        모든 아이는 저마다 다른 빛깔의 재능을 가지고 태어납니다. 평소 가정에서 관찰하신 아이의 모습을 떠올리며 <strong class="text-darkBrown">총 32개 문항(약 4분 소요)</strong>에 편안하게 응답해 주세요.
+                    </p>
+
+                    <!-- 유아 기본 정보 입력 폼 -->
+                    <div class="space-y-4 bg-cream p-4 rounded-2xl border border-stone-200/60">
+                        <div>
+                            <label for="child-name" class="block text-xs font-bold text-darkBrown mb-1.5">
+                                아이 이름 <span class="text-[11px] font-normal text-warmGray">(결과지에 표시됩니다)</span>
+                            </label>
+                            <input type="text" id="child-name" maxlength="12" placeholder="" 
+                                   class="w-full bg-white border-2 border-stone-200 focus:border-mint rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none transition-colors">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-darkBrown mb-1.5">
+                                아이 연령 (만 나이 기준)
+                            </label>
+                            <div class="grid grid-cols-3 gap-2" id="age-selector">
+                                <button type="button" onclick="selectAge('만 3세 (5세반)', this)" class="age-btn py-2.5 px-1.5 rounded-xl border-2 border-stone-200 bg-white text-xs font-bold text-warmGray hover:border-mint transition-all">
+                                    만 3세<span class="block text-[10px] font-normal mt-0.5">(5세반)</span>
+                                </button>
+                                <button type="button" onclick="selectAge('만 4세 (6세반)', this)" class="age-btn py-2.5 px-1.5 rounded-xl border-2 border-mint bg-softMint text-xs font-bold text-darkMint transition-all">
+                                    만 4세<span class="block text-[10px] font-normal mt-0.5">(6세반)</span>
+                                </button>
+                                <button type="button" onclick="selectAge('만 5세 (7세반)', this)" class="age-btn py-2.5 px-1.5 rounded-xl border-2 border-stone-200 bg-white text-xs font-bold text-warmGray hover:border-mint transition-all">
+                                    만 5세<span class="block text-[10px] font-normal mt-0.5">(7세반)</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 검사 안내 팁 -->
+                    <div class="mt-4 flex items-start gap-2 text-[11px] text-warmGray bg-stone-50 p-3 rounded-xl leading-relaxed">
+                        <i class="ph-fill ph-info text-mint text-sm shrink-0 mt-0.5"></i>
+                        <p>정답이 있는 시험이 아니므로, 잘하는 것뿐만 아니라 아이가 <strong>평소 흥미를 보이고 즐겨 하는 행동</strong>을 기준으로 체크해 주세요.</p>
+                    </div>
+
+                    <!-- 시작 버튼 -->
+                    <button onclick="startTest()" class="mt-5 w-full bg-mint hover:bg-darkMint active:scale-[0.98] text-white font-title text-lg py-3.5 rounded-2xl shadow-md shadow-mint/30 transition-all flex items-center justify-center gap-2">
+                        <span>검사 시작하기</span>
+                        <i class="ph-bold ph-arrow-right"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 [모드 2-B] 문항 응답 화면 (스텝별 진행)
+            ========================================================= -->
+            <section id="view-test" class="hidden fade-in">
+                <!-- 상단 진행률 바 -->
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-stone-100 mb-4 sticky top-16 z-30">
+                    <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                        <span class="text-mint flex items-center gap-1">
+                            <i class="ph-fill ph-sparkle"></i>
+                            <span id="step-indicator">1 / 4 단계</span>
+                        </span>
+                        <span class="text-warmGray text-[11px]" id="progress-text">0 / 32 문항 완료 (0%)</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-mint to-mustard rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- 척도 안내 가이드 -->
+                <div class="bg-softYellow/80 border border-mustard/30 rounded-2xl p-3 mb-4 text-center">
+                    <p class="text-xs font-semibold text-darkBrown">
+                        평소 우리 아이의 모습과 얼마나 비슷한가요?
+                    </p>
+                    <div class="flex justify-between items-center mt-1.5 text-[11px] text-warmGray font-medium px-2">
+                        <span>① 전혀 아니다</span>
+                        <span>③ 보통이다</span>
+                        <span>⑤ 매우 그렇다</span>
+                    </div>
+                </div>
+
+                <!-- 문항 카드 컨테이너 -->
+                <div id="questions-container" class="space-y-3.5">
+                    <!-- JS로 동적 렌더링 -->
+                </div>
+
+                <!-- 하단 이전 / 다음 버튼 -->
+                <div class="mt-6 flex items-center gap-2.5">
+                    <button id="btn-prev" onclick="prevStep()" class="flex-1 bg-white hover:bg-stone-100 text-warmGray text-xs font-bold py-3.5 rounded-2xl border border-stone-200 transition-all flex items-center justify-center gap-1">
+                        <i class="ph-bold ph-arrow-left"></i>
+                        <span>이전</span>
+                    </button>
+                    <button id="btn-next" onclick="nextStep()" class="flex-[2] bg-mint hover:bg-darkMint text-white font-title text-base py-3.5 rounded-2xl shadow-md shadow-mint/25 transition-all flex items-center justify-center gap-1.5">
+                        <span id="btn-next-text">다음 단계로</span>
+                        <i class="ph-bold ph-arrow-right"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 [모드 2-C] 검사 완료 후 즉시 출력되는 결과 리포트 화면
+            ========================================================= -->
+            <section id="view-result" class="hidden fade-in">
+                
+                <!-- 상단 액션 버튼 바 (인쇄 시 숨김) -->
+                <div class="no-print flex items-center justify-between gap-1.5 mb-3.5">
+                    <button onclick="resetTest()" class="text-xs font-semibold text-warmGray hover:text-darkBrown bg-white px-3 py-2 rounded-xl border border-stone-200 flex items-center gap-1 shrink-0">
+                        <i class="ph-bold ph-arrow-counter-clockwise"></i> 다시하기
+                    </button>
+                    <div class="flex gap-1.5">
+                        <button onclick="saveResultAsImage()" id="btn-save-img" class="text-xs font-bold text-white bg-coral hover:bg-red-500 px-3 py-2 rounded-xl shadow-xs flex items-center gap-1 transition-colors shrink-0">
+                            <i class="ph-bold ph-download-simple"></i> 이미지 저장
+                        </button>
+                        <button onclick="window.print()" class="text-xs font-bold text-darkBrown bg-white hover:bg-stone-100 px-2.5 py-2 rounded-xl border border-stone-200 flex items-center gap-1 transition-colors shrink-0">
+                            <i class="ph-bold ph-printer"></i> 인쇄
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 캡처 및 인쇄 대상 영역 -->
+                <div id="result-capture-area" class="bg-white rounded-3xl p-4 shadow-lg border border-stone-100 space-y-6">
+                    
+                    <!-- 1. 리포트 헤더 -->
+                    <div class="text-center border-b border-stone-100 pb-4">
+                        <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-softMint text-darkMint text-[11px] font-bold mb-1.5">
+                            <i class="ph-fill ph-certificate"></i> 우리 아이의 강점 지능 찾기 리포트
+                        </div>
+                        <h2 class="font-title text-xl text-darkBrown leading-snug">
+                            <span id="res-child-name" class="text-mint">우리 아이</span> 어린이의<br>강점 지능 리포트
+                        </h2>
+                        <p class="text-[11px] text-warmGray mt-1">
+                            연령: <span id="res-child-age" class="font-semibold text-darkBrown">만 4세</span> · <span id="res-date"></span>
+                        </p>
+                    </div>
+
+                    <!-- 2. 핵심 강점 지능 TOP 3 하이라이트 배지 (세로 1열 스택) -->
+                    <div class="bg-gradient-to-br from-softMint/70 via-cream to-softYellow/70 rounded-2xl p-4 border border-mint/20 print-break-inside-avoid">
+                        <h3 class="font-title text-base text-darkBrown mb-0.5 flex items-center gap-1.5">
+                            <i class="ph-fill ph-crown text-mustard text-xl"></i>
+                            <span>가장 반짝이는 강점 지능 TOP 3</span>
+                        </h3>
+                        <p class="text-[11px] text-warmGray mb-3">아이가 일상에서 가장 높은 잠재력을 보이는 영역입니다.</p>
+                        
+                        <div id="top-intelligences-badges" class="grid grid-cols-1 gap-2.5">
+                            <!-- JS로 동적 생성 -->
+                        </div>
+                    </div>
+
+                    <!-- 2-2. TOP 3 강점 지능 교집합: 비슷한 유형 -->
+                    <div id="similar-type-section" class="bg-gradient-to-r from-softCoral/60 via-white to-softYellow/60 rounded-2xl p-4 border border-coral/25 print-break-inside-avoid">
+                        <!-- JS로 TOP 3 조합에 따른 비슷한 유형 동적 생성 -->
+                    </div>
+
+                    <!-- 3. 8대 지능 시각화 (세로 1열 배치: 방사형 차트 -> 막대 그래프) -->
+                    <div class="grid grid-cols-1 gap-5 print-break-inside-avoid">
+                        <!-- 방사형 차트 -->
+                        <div class="bg-cream rounded-2xl p-3.5 border border-stone-200/60">
+                            <h4 class="text-xs font-bold text-center text-darkBrown mb-1.5">8각형 다중지능 균형도</h4>
+                            <div class="relative w-full aspect-square max-w-[260px] mx-auto">
+                                <canvas id="radarChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- 영역별 점수 막대 그래프 -->
+                        <div class="space-y-2.5 bg-stone-50/60 rounded-2xl p-3.5 border border-stone-100">
+                            <h4 class="text-xs font-bold text-darkBrown mb-2 flex items-center justify-between">
+                                <span>영역별 발달 점수 (20점 만점)</span>
+                                <span class="text-[10px] font-normal text-warmGray">높은 순 정렬</span>
+                            </h4>
+                            <div id="score-bars-container" class="space-y-2">
+                                <!-- JS로 동적 생성 -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. 강점 지능별 맞춤 특징 및 가정 연계 놀이 가이드 -->
+                    <div class="space-y-3.5">
+                        <div class="border-t border-stone-100 pt-4">
+                            <h3 class="font-title text-lg text-darkBrown flex items-center gap-1.5">
+                                <i class="ph-fill ph-puzzle-piece text-coral text-xl"></i>
+                                <span>강점 지능 맞춤 놀이 가이드</span>
+                            </h3>
+                            <p class="text-[11px] text-warmGray mt-0.5">
+                                상위 강점 지능을 즐겁게 키워줄 일상 속 상호작용법입니다.
+                            </p>
+                        </div>
+
+                        <div id="guides-container" class="space-y-3">
+                            <!-- JS로 상위 3개 지능 상세 가이드 생성 -->
+                        </div>
+                    </div>
+
+                    <!-- 5. 전체 8개 지능 한눈에 보기 요약 -->
+                    <div class="bg-stone-50 rounded-2xl p-4 border border-stone-200/60 print-break-inside-avoid">
+                        <h4 class="font-bold text-xs text-darkBrown mb-2 flex items-center gap-1.5">
+                            <i class="ph-fill ph-lightbulb text-mustard"></i>
+                            <span>부모님을 위한 다중지능 양육 팁</span>
+                        </h4>
+                        <p class="text-[11px] text-warmGray leading-relaxed">
+                            다중지능은 경험과 환경에 따라 평생 성장합니다. 점수가 높은 <strong>강점 지능</strong>은 아이의 자존감을 높이는 열쇠로 활용해 주시고, 상대적으로 낮은 영역은 강점 지능과 연결된 놀이로 자연스럽게 접하게 해주세요.
+                        </p>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+
+        <!-- 커스텀 토스트 메시지 박스 (alert 대체) -->
+        <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[380px] pointer-events-none opacity-0 transition-all duration-300 transform translate-y-4">
+            <div class="bg-darkBrown text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-medium flex items-center justify-center gap-2">
+                <i id="toast-icon" class="ph-fill ph-warning-circle text-mustard text-base shrink-0"></i>
+                <span id="toast-message">알림 메시지</span>
+            </div>
+        </div>
+
+        <!-- 푸터 (인쇄 시 숨김) -->
+        <footer class="no-print text-center py-4 text-[11px] text-warmGray/70">
+            <p>© 유치원 유아 다중지능 발달 관찰 프로그램</p>
+        </footer>
+
+    </div>
+
+    <!-- =========================================================
+         JavaScript 로직 (문항 데이터, 상태 관리, 차트, 캡처)
+    ========================================================= -->
+    <script>
+        // 1. 하워드 가드너의 8가지 다중지능 데이터 (영역별 4문항, 총 20점 만점)
+        const INTELLIGENCE_DATA = [
+            {
+                id: 'linguistic',
+                name: '언어 지능',
+                shortName: '언어',
+                icon: 'ph-book-open-text',
+                color: '#FF7B6B',
+                bgLight: '#FFF0ED',
+                summary: '말과 글로 자신의 생각과 느낌을 풍부하게 표현하고 이야기를 즐기는 능력입니다.',
+                traits: '어휘력이 풍부하고 그림책 읽기를 좋아하며, 겪은 일이나 상상을 조리 있게 말로 설명하는 것을 즐깁니다.',
+                playGuide: [
+                    '그림책을 읽은 뒤 "만약 네가 주인공이라면 어떻게 했을까?" 하고 뒷이야기 상상해 보기',
+                    '오늘 유치원에서 있었던 일을 주제로 가족 뉴스 아나운서 놀이하기',
+                    '끝말잇기, 수수께끼, 동시 짓기 등 말놀이 게임 자주 하기'
+                ]
+            },
+            {
+                id: 'logical',
+                name: '논리수학 지능',
+                shortName: '논리수학',
+                icon: 'ph-calculator',
+                color: '#3B82F6',
+                bgLight: '#EFF6FF',
+                summary: '숫자, 규칙, 원인과 결과를 논리적으로 파악하고 탐구하는 능력입니다.',
+                traits: '사물의 크기·모양·색깔별 분류를 잘하고, "왜?"라는 질문을 자주 하며 퍼즐이나 블록 규칙 찾기에 몰입합니다.',
+                playGuide: [
+                    '간식이나 장난감을 크기·색깔·종류별로 분류하고 개수 세어보기',
+                    '보드게임, 도형 퍼즐, 패턴 블록 맞추기 놀이 함께하기',
+                    '요리할 때 계량컵으로 물이나 밀가루 양을 재며 변화 관찰하기'
+                ]
+            },
+            {
+                id: 'spatial',
+                name: '공간 지능',
+                shortName: '공간',
+                icon: 'ph-cube',
+                color: '#8B5CF6',
+                bgLight: '#F5F3FF',
+                summary: '머릿속으로 입체와 이미지를 생생하게 그리고 시각적으로 표현하는 능력입니다.',
+                traits: '그림 그리기를 좋아하고 색채 감각이 뛰어나며, 블록 조립이나 종이접기, 길 찾기를 잘 기억합니다.',
+                playGuide: [
+                    '다양한 재활용 상자, 클레이, 블록을 활용해 입체 구조물 만들기',
+                    '동네 산책 후 집으로 돌아오는 길을 간단한 보물지도로 그려보기',
+                    '숨은그림찾기, 미로 찾기, 데칼코마니 미술 놀이 즐기기'
+                ]
+            },
+            {
+                id: 'bodily',
+                name: '신체운동 지능',
+                shortName: '신체운동',
+                icon: 'ph-person-simple-run',
+                color: '#F59E0B',
+                bgLight: '#FFFBEB',
+                summary: '온몸의 움직임과 손의 정교한 조작을 통해 생각과 감정을 표현하는 능력입니다.',
+                traits: '달리기, 점프, 균형 잡기 등 대근육 활동이 활발하며, 젓가락질이나 가위질 같은 소근육 조작도 능숙합니다.',
+                playGuide: [
+                    '집안에 테이프로 길을 만들어 평균대 걷기, 장애물 넘기 실내 체육 놀이',
+                    '가위질, 구슬 꿰기, 종이 찢어 붙이기 등 소근육 활용 만들기',
+                    '동물의 움직임이나 탈것을 온몸으로 흉내 내는 몸짓 퀴즈 놀이'
+                ]
+            },
+            {
+                id: 'musical',
+                name: '음악 지능',
+                shortName: '음악',
+                icon: 'ph-music-notes',
+                color: '#EC4899',
+                bgLight: '#FDF2F8',
+                summary: '소리, 리듬, 멜로디에 민감하게 반응하고 음악으로 감정을 표현하는 능력입니다.',
+                traits: '노래 가사와 멜로디를 금방 따라 부르고, 생활 속 소리에 귀를 기울이며 리듬에 맞춰 몸을 흔드는 것을 좋아합니다.',
+                playGuide: [
+                    '냄비, 컵, 빈 페트병에 쌀을 넣어 나만의 타악기 만들고 합주하기',
+                    '아는 동요의 가사를 우리 가족 이름이나 오늘의 기분으로 개사해 부르기',
+                    '빠른 음악과 느린 음악을 들으며 느낌을 그림이나 춤으로 표현하기'
+                ]
+            },
+            {
+                id: 'interpersonal',
+                name: '대인관계 지능',
+                shortName: '대인관계',
+                icon: 'ph-users-three',
+                color: '#2BB694',
+                bgLight: '#E6F5F0',
+                summary: '다른 사람의 기분과 의도를 잘 이해하고 친구들과 어울려 협력하는 능력입니다.',
+                traits: '친구들과 함께 노는 것을 좋아하고 양보와 배려심이 있으며, 역할놀이에서 리더나 중재자 역할을 잘합니다.',
+                playGuide: [
+                    '병원놀이, 가게놀이, 가족 역할극을 하며 다양한 입장 경험하기',
+                    '협동해서 하나의 큰 그림을 그리거나 긴 기찻길을 함께 연결하기',
+                    '그림책 속 인물의 표정을 보고 어떤 기분일지 함께 이야기 나누기'
+                ]
+            },
+            {
+                id: 'intrapersonal',
+                name: '자기성찰 지능',
+                shortName: '자기성찰',
+                icon: 'ph-heart-straight',
+                color: '#6366F1',
+                bgLight: '#EEF2FF',
+                summary: '자신의 감정과 강점을 잘 알고 스스로 목표를 세워 조절하는 능력입니다.',
+                traits: '자신이 좋아하는 것과 싫어하는 것이 분명하며, 혼자서도 집중해 놀이를 이어가고 자신의 기분을 말로 표현합니다.',
+                playGuide: [
+                    '잠자리 들기 전 오늘 가장 기뻤던 일, 속상했던 일 한 가지씩 나누기',
+                    '아이 스스로 오늘 입을 옷이나 놀이 순서를 선택하고 결정하게 격려하기',
+                    '감정 카드(기쁨, 화남, 슬픔 등)를 활용해 내 마음 날씨 표현해 보기'
+                ]
+            },
+            {
+                id: 'naturalist',
+                name: '자연친화 지능',
+                shortName: '자연친화',
+                icon: 'ph-leaf',
+                color: '#10B981',
+                bgLight: '#ECFDF5',
+                summary: '동식물과 자연 현상에 깊은 호기심을 갖고 관찰하며 돌보는 능력입니다.',
+                traits: '곤충, 꽃, 공룡, 날씨 변화에 관심이 많고, 산책할 때 나뭇잎이나 돌멩이를 유심히 관찰하며 수집하길 좋아합니다.',
+                playGuide: [
+                    '집에서 방울토마토, 강낭콩 등 반려 식물을 키우며 물 주고 관찰 일기 그리기',
+                    '공원 산책 시 떨어져 있는 다양한 모양의 나뭇잎과 솔방울 수집해 비교하기',
+                    '계절의 변화(구름 모양, 바람 소리, 곤충 울음소리) 오감으로 느끼기'
+                ]
+            }
+        ];
+
+        // TOP 3 강점 지능 교집합(3가지 조합)별 비슷한 유형 데이터베이스
+        const COMBINATION_ARCHETYPES = [
+            {
+                combo: ['linguistic', 'logical', 'intrapersonal'],
+                title: '깊이 생각하고 논리적으로 표현하는 사상가 · 학자형',
+                desc: '풍부한 언어 감각과 논리적 사고력, 그리고 자신을 돌아보는 성찰력이 조화를 이루는 유형입니다.',
+                figures: [
+                    { name: '세종대왕', role: '한글 창제 · 과학·언어 융합 리더' },
+                    { name: '정약용', role: '실학자 · 저술가' },
+                    { name: '빌 게이츠', role: '독서가 · 기술 사상가' }
+                ]
+            },
+            {
+                combo: ['linguistic', 'interpersonal', 'intrapersonal'],
+                title: '사람의 마음을 읽고 따뜻한 말로 이끄는 소통가 · 리더형',
+                desc: '상대방의 감정에 깊이 공감하며 진심 어린 말로 사람들을 하나로 모으는 능력이 뛰어납니다.',
+                figures: [
+                    { name: '유재석', role: '국민 MC · 공감형 소통가' },
+                    { name: '오프라 윈프리', role: '방송인 · 사회운동가' },
+                    { name: '반기문', role: '전 UN 사무총장 · 외교관' }
+                ]
+            },
+            {
+                combo: ['linguistic', 'spatial', 'musical'],
+                title: '이야기·그림·소리로 세상을 그리는 종합 예술가형',
+                desc: '풍부한 상상력과 감수성을 글, 그림, 음악 등 다채로운 예술 언어로 표현하는 재능을 지녔습니다.',
+                figures: [
+                    { name: '미야자키 하야오', role: '애니메이션 거장 · 스토리텔러' },
+                    { name: '월트 디즈니', role: '애니메이션 제작자 · 창작가' },
+                    { name: '신사임당', role: '화가 · 시인' }
+                ]
+            },
+            {
+                combo: ['logical', 'spatial', 'naturalist'],
+                title: '자연과 세상의 원리를 탐구하고 설계하는 발명가 · 과학자형',
+                desc: '사물과 자연을 세밀하게 관찰하고 공간적·논리적으로 분석하여 새로운 것을 만들어내는 유형입니다.',
+                figures: [
+                    { name: '레오나르도 다 빈치', role: '화가 · 과학자 · 발명가' },
+                    { name: '장영실', role: '천문학자 · 발명가' },
+                    { name: '찰스 다윈', role: '자연학자 · 생물학자' }
+                ]
+            },
+            {
+                combo: ['logical', 'spatial', 'bodily'],
+                title: '머리로 구상한 아이디어를 손과 몸으로 구현하는 건축가 · 공학자형',
+                desc: '입체적인 공간 감각과 논리적 계산, 그리고 정교한 손재주가 결합된 창의적 메이커 유형입니다.',
+                figures: [
+                    { name: '에디슨', role: '발명왕 · 실험가' },
+                    { name: '스티브 잡스', role: '혁신가 · 제품 디자이너' },
+                    { name: '안토니 가우디', role: '건축가' }
+                ]
+            },
+            {
+                combo: ['bodily', 'musical', 'spatial'],
+                title: '리듬과 공간 속에서 아름다운 움직임을 만드는 퍼포머형',
+                desc: '음악의 선율과 공간의 흐름을 온몸으로 표현하는 탁월한 예술·스포츠 감각을 지녔습니다.',
+                figures: [
+                    { name: '김연아', role: '피겨스케이팅 선수' },
+                    { name: '마이클 잭슨', role: '아티스트 · 댄서' },
+                    { name: '강수진', role: '발레리나 · 예술감독' }
+                ]
+            },
+            {
+                combo: ['bodily', 'interpersonal', 'intrapersonal'],
+                title: '강인한 의지와 팀워크로 목표를 이루는 스포츠 리더형',
+                desc: '스스로를 단련하는 자기 조절력과 동료들과 호흡을 맞추는 협동심이 빛나는 유형입니다.',
+                figures: [
+                    { name: '손흥민', role: '축구 선수 · 국가대표 주장' },
+                    { name: '박지성', role: '축구 선수 · 팀 플레이어' },
+                    { name: '김연경', role: '배구 선수 · 리더' }
+                ]
+            },
+            {
+                combo: ['naturalist', 'linguistic', 'interpersonal'],
+                title: '생명의 소중함을 알리고 세상과 나누는 생태 스토리텔러형',
+                desc: '자연과 동물을 사랑하는 따뜻한 시선과 이를 쉽고 재미있게 전달하는 소통 능력을 겸비했습니다.',
+                figures: [
+                    { name: '제인 구달', role: '동물행동학자 · 환경운동가' },
+                    { name: '최재천', role: '생태학자 · 과학 커뮤니케이터' },
+                    { name: '장 앙리 파브르', role: '곤충학자 · 작가' }
+                ]
+            },
+            {
+                combo: ['musical', 'linguistic', 'intrapersonal'],
+                title: '자신의 진솔한 마음을 노랫말과 선율로 빚어내는 싱어송라이터형',
+                desc: '내면의 섬세한 감정과 생각을 아름다운 언어와 음악으로 승화시키는 감성적 창작자입니다.',
+                figures: [
+                    { name: '아이유', role: '싱어송라이터 · 배우' },
+                    { name: '모차르트', role: '천재 작곡가 · 연주가' },
+                    { name: '윤동주', role: '서정시인' }
+                ]
+            },
+            {
+                combo: ['logical', 'interpersonal', 'naturalist'],
+                title: '데이터와 현장 탐구로 더 나은 세상을 만드는 탐험가 · 연구자형',
+                desc: '자연과 사회 현상을 체계적으로 분석하고 사람들과 협력하여 문제를 해결하는 유형입니다.',
+                figures: [
+                    { name: '알렉산더 폰 훔볼트', role: '탐험가 · 지리·생태학자' },
+                    { name: '칼 세이건', role: '천문학자 · 과학 저술가' },
+                    { name: '백종원', role: '외식사업가 · 식문화 연구가' }
+                ]
+            }
+        ];
+
+        // 32개 문항 (각 지능별 4문항씩, 기존보다 33% 확대)
+        const QUESTIONS = [
+            // 1. 언어 지능 (4문항)
+            { id: 1, type: 'linguistic', text: '그림책을 읽어줄 때 집중해서 듣고, 내용에 대해 질문을 많이 한다.' },
+            { id: 2, type: 'linguistic', text: '자신이 겪은 일이나 생각을 또래에 비해 풍부한 단어를 사용해 말로 잘 표현한다.' },
+            { id: 3, type: 'linguistic', text: '끝말잇기, 수수께끼, 재미있는 말장난이나 이야기 지어내기를 좋아한다.' },
+            { id: 4, type: 'linguistic', text: '간판의 글자나 동화책 속 단어를 유심히 살펴보며 읽으려고 시도한다.' },
+
+            // 2. 논리수학 지능 (4문항)
+            { id: 5, type: 'logical', text: '장난감이나 블록을 색깔, 크기, 모양 등 나름의 기준대로 분류하고 정리한다.' },
+            { id: 6, type: 'logical', text: '숫자 세기, 규칙 찾기, 퍼즐 맞추기 같은 놀이에서 집중력을 보인다.' },
+            { id: 7, type: 'logical', text: '"이건 왜 그래?", "어떻게 되는 거야?"라며 사물의 원리나 이유를 자주 묻는다.' },
+            { id: 8, type: 'logical', text: '간식을 똑같이 나누거나 "누가 더 많을까?"처럼 양과 크기를 비교하는 데 관심이 많다.' },
+
+            // 3. 공간 지능 (4문항)
+            { id: 9, type: 'spatial', text: '블록, 레고, 자석 교구 등으로 입체적인 구조물이나 탈것을 잘 만든다.' },
+            { id: 10, type: 'spatial', text: '그림을 그릴 때 색깔을 다양하게 쓰거나 사물의 특징을 디테일하게 표현한다.' },
+            { id: 11, type: 'spatial', text: '한 번 가본 장소나 길, 그림 속 숨은 그림을 금방 기억하고 잘 찾아낸다.' },
+            { id: 12, type: 'spatial', text: '종이접기나 여러 조각 그림 퍼즐을 맞출 때 모양의 방향을 잘 파악한다.' },
+
+            // 4. 신체운동 지능 (4문항)
+            { id: 13, type: 'bodily', text: '달리기, 점프, 균형 잡기, 공놀이 등 몸을 움직이는 신체 놀이를 매우 즐긴다.' },
+            { id: 14, type: 'bodily', text: '가위질, 종이접기, 구슬 꿰기, 젓가락질 등 손을 정교하게 쓰는 활동을 잘한다.' },
+            { id: 15, type: 'bodily', text: '동물이나 만화 주인공의 행동, 표정을 몸짓으로 실감 나게 흉내 낸다.' },
+            { id: 16, type: 'bodily', text: '새로운 놀이기구나 자전거, 킥보드 같은 운동 기구 타는 법을 빠르게 익힌다.' },
+
+            // 5. 음악 지능 (4문항)
+            { id: 17, type: 'musical', text: '동요나 광고 음악의 멜로디와 가사를 금방 외워서 흥얼거리며 따라 부른다.' },
+            { id: 18, type: 'musical', text: '음악이 나오면 자연스럽게 리듬에 맞춰 손뼉을 치거나 몸을 흔든다.' },
+            { id: 19, type: 'musical', text: '빗소리, 새소리, 악기 소리 등 주변의 다양한 소리에 민감하게 반응하고 구별한다.' },
+            { id: 20, type: 'musical', text: '장난감이나 냄비, 컵 등을 두드리며 나름의 박자와 리듬을 만들어 연주하길 좋아한다.' },
+
+            // 6. 대인관계 지능 (4문항)
+            { id: 21, type: 'interpersonal', text: '친구들과 어울려 함께 노는 것을 좋아하고 새로운 친구에게도 먼저 잘 다가간다.' },
+            { id: 22, type: 'interpersonal', text: '가족이나 친구가 슬퍼하거나 아파할 때 걱정해 주고 위로하려는 모습을 보인다.' },
+            { id: 23, type: 'interpersonal', text: '역할놀이를 할 때 친구들과 순서를 정하거나 의견을 조율하며 잘 이끈다.' },
+            { id: 24, type: 'interpersonal', text: '상대방의 표정이나 말투만 보고도 기분이 좋은지 화가 났는지 금방 알아차린다.' },
+
+            // 7. 자기성찰 지능 (4문항)
+            { id: 25, type: 'intrapersonal', text: '자신이 좋아하는 것과 싫어하는 것, 하고 싶은 일을 분명하게 알고 표현한다.' },
+            { id: 26, type: 'intrapersonal', text: '혼자서도 자신이 좋아하는 놀이나 활동에 차분히 몰입해서 시간을 보낼 수 있다.' },
+            { id: 27, type: 'intrapersonal', text: '"기분 좋아", "속상했어"처럼 자신의 감정 상태를 말로 잘 이야기한다.' },
+            { id: 28, type: 'intrapersonal', text: '어려운 과제나 퍼즐에 부딪혀도 쉽게 포기하지 않고 스스로 해결해 보려고 노력한다.' },
+
+            // 8. 자연친화 지능 (4문항)
+            { id: 29, type: 'naturalist', text: '강아지, 곤충, 꽃, 나무 등 동식물에 깊은 애정과 호기심을 보인다.' },
+            { id: 30, type: 'naturalist', text: '바깥 산책을 할 때 나뭇잎, 돌멩이, 개미 등을 유심히 관찰하고 모으기를 좋아한다.' },
+            { id: 31, type: 'naturalist', text: '날씨, 계절의 변화, 구름 모양, 공룡이나 우주 같은 자연 현상에 관심이 많다.' },
+            { id: 32, type: 'naturalist', text: '화분에 물을 주거나 반려동물에게 먹이를 챙겨주는 등 생명을 돌보는 일에 적극적이다.' }
+        ];
+
+        // 전역 상태 변수
+        let childName = '';
+        let childAge = '만 4세 (6세반)';
+        let currentStep = 0; // 0 ~ 3 (단계당 8문항씩, 총 4단계 = 32문항)
+        const QUESTIONS_PER_STEP = 8;
+        const TOTAL_STEPS = Math.ceil(QUESTIONS.length / QUESTIONS_PER_STEP);
+        let answers = {}; // { questionId: score(1~5) }
+        let radarChartInstance = null;
+
+        // 토스트 알림 함수 (alert 대체)
+        function showToast(message, type = 'warning') {
+            const toastBox = document.getElementById('toast-box');
+            const toastIcon = document.getElementById('toast-icon');
+            const toastMessage = document.getElementById('toast-message');
+
+            toastMessage.textContent = message;
+            if (type === 'success') {
+                toastIcon.className = 'ph-fill ph-check-circle text-mint text-lg';
+            } else {
+                toastIcon.className = 'ph-fill ph-warning-circle text-mustard text-lg';
+            }
+
+            toastBox.classList.remove('opacity-0', 'translate-y-4');
+            toastBox.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toastBox.classList.remove('opacity-100', 'translate-y-0');
+                toastBox.classList.add('opacity-0', 'translate-y-4');
+            }, 2800);
+        }
+
+        // 연령 선택 버튼 핸들러
+        function selectAge(ageStr, btnEl) {
+            childAge = ageStr;
+            document.querySelectorAll('.age-btn').forEach(btn => {
+                btn.className = 'age-btn py-3 px-2 rounded-xl border-2 border-stone-200 bg-white text-sm font-bold text-warmGray hover:border-mint transition-all';
+            });
+            btnEl.className = 'age-btn py-3 px-2 rounded-xl border-2 border-mint bg-softMint text-sm font-bold text-darkMint transition-all';
+        }
+
+        // 검사 시작
+        function startTest() {
+            const nameInput = document.getElementById('child-name').value.trim();
+            childName = nameInput || '우리 아이';
+            currentStep = 0;
+
+            document.getElementById('view-intro').classList.add('hidden');
+            const viewTest = document.getElementById('view-test');
+            viewTest.classList.remove('hidden');
+            viewTest.dataset.active = 'true';
+            document.getElementById('view-result').dataset.reset = '';
+
+            renderStepQuestions();
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 현재 스텝의 문항 렌더링
+        function renderStepQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            const startIdx = currentStep * QUESTIONS_PER_STEP;
+            const endIdx = Math.min(startIdx + QUESTIONS_PER_STEP, QUESTIONS.length);
+            const stepQuestions = QUESTIONS.slice(startIdx, endIdx);
+
+            const likertLabels = [
+                { score: 1, label: '전혀\n아니다' },
+                { score: 2, label: '그렇지\n않다' },
+                { score: 3, label: '보통\n이다' },
+                { score: 4, label: '그렇다' },
+                { score: 5, label: '매우\n그렇다' }
+            ];
+
+            stepQuestions.forEach((q, idx) => {
+                const selectedScore = answers[q.id];
+                const card = document.createElement('div');
+                card.id = `q-card-${q.id}`;
+                card.className = `bg-white rounded-2xl p-5 shadow-sm border-2 transition-colors ${selectedScore ? 'border-mint/40' : 'border-stone-100'}`;
+
+                let buttonsHtml = likertLabels.map(item => {
+                    const isSelected = selectedScore === item.score;
+                    return `
+                        <button type="button" 
+                                onclick="selectAnswer(${q.id}, ${item.score})"
+                                class="likert-btn flex-1 py-2.5 px-1 rounded-xl border-2 text-center flex flex-col items-center justify-center min-h-[58px] ${isSelected ? 'selected' : 'border-stone-200 bg-stone-50/70 text-warmGray hover:border-mint/50'}">
+                            <span class="text-base sm:text-lg font-extrabold leading-none mb-1">${item.score}</span>
+                            <span class="text-[10px] sm:text-[11px] font-medium leading-tight whitespace-pre-line">${item.label}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-2 mb-3">
+                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-softMint text-darkMint font-bold text-[11px] shrink-0 mt-0.5">
+                            ${q.id}
+                        </span>
+                        <p class="text-sm font-semibold text-darkBrown leading-snug">
+                            ${q.text}
+                        </p>
+                    </div>
+                    <div class="flex gap-1.5">
+                        ${buttonsHtml}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // 하단 버튼 상태 업데이트
+            document.getElementById('step-indicator').textContent = `${currentStep + 1} / ${TOTAL_STEPS} 단계`;
+            document.getElementById('btn-prev').style.visibility = currentStep === 0 ? 'hidden' : 'visible';
+            
+            const nextBtnText = document.getElementById('btn-next-text');
+            if (currentStep === TOTAL_STEPS - 1) {
+                nextBtnText.textContent = '결과 확인하기';
+            } else {
+                nextBtnText.textContent = '다음 단계로';
+            }
+        }
+
+        // 문항 응답 선택
+        function selectAnswer(questionId, score) {
+            answers[questionId] = score;
+            
+            // 해당 카드의 버튼 UI만 즉시 갱신 (스크롤 튐 방지)
+            const card = document.getElementById(`q-card-${questionId}`);
+            if (card) {
+                card.classList.remove('border-stone-100', 'border-coral', 'ring-2', 'ring-coral/30');
+                card.classList.add('border-mint/40');
+                
+                const buttons = card.querySelectorAll('.likert-btn');
+                buttons.forEach((btn, idx) => {
+                    const btnScore = idx + 1;
+                    if (btnScore === score) {
+                        btn.className = 'likert-btn flex-1 py-2.5 px-1 rounded-xl border-2 text-center flex flex-col items-center justify-center min-h-[58px] selected';
+                    } else {
+                        btn.className = 'likert-btn flex-1 py-2.5 px-1 rounded-xl border-2 text-center flex flex-col items-center justify-center min-h-[58px] border-stone-200 bg-stone-50/70 text-warmGray hover:border-mint/50';
+                    }
+                });
+            }
+
+            updateProgress();
+        }
+
+        // 상단 진행률 업데이트
+        function updateProgress() {
+            const answeredCount = Object.keys(answers).length;
+            const totalCount = QUESTIONS.length;
+            const percent = Math.round((answeredCount / totalCount) * 100);
+
+            document.getElementById('progress-text').textContent = `${answeredCount} / ${totalCount} 문항 완료 (${percent}%)`;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+        }
+
+        // 이전 단계
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                renderStepQuestions();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // 다음 단계 또는 결과 보기
+        function nextStep() {
+            const startIdx = currentStep * QUESTIONS_PER_STEP;
+            const endIdx = Math.min(startIdx + QUESTIONS_PER_STEP, QUESTIONS.length);
+            const stepQuestions = QUESTIONS.slice(startIdx, endIdx);
+
+            // 미응답 문항 체크
+            const unanswered = stepQuestions.filter(q => !answers[q.id]);
+            if (unanswered.length > 0) {
+                const firstUnanswered = unanswered[0];
+                const card = document.getElementById(`q-card-${firstUnanswered.id}`);
+                if (card) {
+                    card.classList.add('border-coral', 'ring-2', 'ring-coral/30');
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                showToast(`아직 답변하지 않은 문항(${firstUnanswered.id}번)이 있습니다.`);
+                return;
+            }
+
+            if (currentStep < TOTAL_STEPS - 1) {
+                currentStep++;
+                renderStepQuestions();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                // 모든 문항 완료 -> 즉시 결과 화면 생성 및 전환
+                showResultReport();
+            }
+        }
+
+        // 결과 계산 및 리포트 화면 렌더링
+        function showResultReport() {
+            document.getElementById('view-test').classList.add('hidden');
+            document.getElementById('view-test').dataset.active = 'false';
+            const viewResult = document.getElementById('view-result');
+            viewResult.classList.remove('hidden');
+
+            // 기본 정보 바인딩
+            document.getElementById('res-child-name').textContent = childName;
+            document.getElementById('res-child-age').textContent = childAge;
+            
+            const today = new Date();
+            const dateStr = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
+            document.getElementById('res-date').textContent = dateStr;
+
+            // 영역별 점수 합산 (영역별 4문항 * 5점 = 최대 20점)
+            const MAX_DOMAIN_SCORE = 20;
+            const results = INTELLIGENCE_DATA.map((intel, originalIndex) => {
+                const domainQuestions = QUESTIONS.filter(q => q.type === intel.id);
+                const sumScore = domainQuestions.reduce((acc, q) => acc + (answers[q.id] || 0), 0);
+                const percentage = Math.round((sumScore / MAX_DOMAIN_SCORE) * 100);
+                return {
+                    ...intel,
+                    originalIndex,
+                    score: sumScore,
+                    maxScore: MAX_DOMAIN_SCORE,
+                    percentage
+                };
+            });
+
+            // 점수 높은 순 정렬 (동점일 경우 원래 순서 유지)
+            const sortedResults = [...results].sort((a, b) => b.score - a.score || a.originalIndex - b.originalIndex);
+            const top3 = sortedResults.slice(0, 3);
+
+            // 1. TOP 3 강점 지능 배지 렌더링
+            const badgesContainer = document.getElementById('top-intelligences-badges');
+            badgesContainer.innerHTML = top3.map((item, idx) => {
+                const rankLabels = ['1순위 강점', '2순위 강점', '3순위 강점'];
+                const medalColors = ['bg-mustard text-white', 'bg-mint text-white', 'bg-coral text-white'];
+                return `
+                    <div class="bg-white rounded-2xl p-3.5 shadow-2xs border border-stone-100">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-lg flex items-center justify-center text-base shrink-0" style="background-color: ${item.bgLight}; color: ${item.color};">
+                                    <i class="ph-fill ${item.icon}"></i>
+                                </div>
+                                <h4 class="font-title text-base text-darkBrown">${item.name}</h4>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${medalColors[idx]}">${rankLabels[idx]}</span>
+                                <span class="text-[11px] font-extrabold text-darkBrown">${item.score}/${MAX_DOMAIN_SCORE}</span>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-warmGray leading-relaxed">${item.summary}</p>
+                    </div>
+                `;
+            }).join('');
+
+            // 1-2. TOP 3 지능 조합(교집합)에 따른 '비슷한 유형' 렌더링
+            renderSimilarTypeSection(top3);
+
+            // 2. 영역별 막대 그래프 렌더링 (높은 순)
+            const barsContainer = document.getElementById('score-bars-container');
+            barsContainer.innerHTML = sortedResults.map((item, idx) => {
+                const isTop = idx < 3;
+                return `
+                    <div>
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-bold flex items-center gap-1.5 ${isTop ? 'text-darkBrown' : 'text-warmGray'}">
+                                <i class="ph-fill ${item.icon}" style="color: ${item.color};"></i>
+                                ${item.name}
+                                ${isTop ? '<span class="text-[10px] bg-softYellow text-amber-700 px-1.5 py-0.2 rounded font-extrabold">TOP</span>' : ''}
+                            </span>
+                            <span class="font-bold text-darkBrown">${item.score}점 <span class="text-[10px] font-normal text-warmGray">(${item.percentage}%)</span></span>
+                        </div>
+                        <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-700" style="width: ${item.percentage}%; background-color: ${item.color};"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 3. TOP 3 강점 지능 맞춤 놀이 가이드 렌더링
+            const guidesContainer = document.getElementById('guides-container');
+            guidesContainer.innerHTML = top3.map((item, idx) => {
+                const playListHtml = item.playGuide.map(guide => `
+                    <li class="flex items-start gap-1.5 text-xs text-darkBrown leading-relaxed">
+                        <i class="ph-fill ph-check-circle text-mint shrink-0 mt-0.5"></i>
+                        <span>${guide}</span>
+                    </li>
+                `).join('');
+
+                return `
+                    <div class="rounded-2xl p-4 border border-stone-200/80 print-break-inside-avoid" style="background-color: ${item.bgLight}40;">
+                        <div class="flex items-center gap-2 mb-2">
+                            <div class="w-8 h-8 rounded-xl flex items-center justify-center text-lg shadow-2xs bg-white shrink-0" style="color: ${item.color};">
+                                <i class="ph-fill ${item.icon}"></i>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-bold" style="color: ${item.color};">강점 ${idx + 1}순위</span>
+                                <h4 class="font-title text-base text-darkBrown leading-none">${item.name} 발달 특성 & 놀이법</h4>
+                            </div>
+                        </div>
+                        <p class="text-xs text-warmGray bg-white/85 p-3 rounded-xl mb-2.5 leading-relaxed">
+                            <strong class="text-darkBrown">우리 아이 특징:</strong> ${item.traits}
+                        </p>
+                        <div class="bg-white rounded-xl p-3 border border-stone-100">
+                            <p class="text-[11px] font-bold text-darkMint mb-1.5 flex items-center gap-1">
+                                <i class="ph-fill ph-sparkle"></i> 집에서 함께 해보세요! 추천 놀이
+                            </p>
+                            <ul class="space-y-1.5">
+                                ${playListHtml}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 4. Chart.js 방사형 차트 그리기
+            renderRadarChart(results);
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // TOP 3 지능 교집합 계산 및 '비슷한 유형' 섹션 렌더링 함수
+        function renderSimilarTypeSection(top3) {
+            const topIds = top3.map(item => item.id);
+            const comboLabelsHtml = top3.map(item => `
+                <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-stone-200 shadow-2xs" style="color: ${item.color};">
+                    <i class="ph-fill ${item.icon}"></i> ${item.name}
+                </span>
+            `).join('<span class="text-warmGray font-bold text-xs">+</span>');
+
+            // 1) 3가지 지능 조합과 가장 많이 겹치는 아키타입 탐색
+            let bestMatch = null;
+            let maxOverlap = -1;
+
+            COMBINATION_ARCHETYPES.forEach(arch => {
+                const overlap = arch.combo.filter(id => topIds.includes(id)).length;
+                if (overlap > maxOverlap) {
+                    maxOverlap = overlap;
+                    bestMatch = arch;
+                }
+            });
+
+            // 2) 정확히 3개가 일치하거나 2개 이상 일치하는 대표 유형이 있을 때와, 독창적 조합일 때 모두 자연스럽게 표시
+            const isExact3Match = maxOverlap === 3;
+            const figuresHtml = bestMatch.figures.map(fig => `
+                <div class="bg-white rounded-xl px-3 py-2.5 border border-stone-200/80 shadow-2xs flex items-center justify-between gap-2">
+                    <span class="font-bold text-xs text-darkBrown shrink-0">${fig.name}</span>
+                    <span class="text-[11px] text-warmGray text-right truncate">${fig.role}</span>
+                </div>
+            `).join('');
+
+            const section = document.getElementById('similar-type-section');
+            section.innerHTML = `
+                <div class="mb-2.5">
+                    <h3 class="font-title text-base text-darkBrown flex items-center gap-1.5 mb-2">
+                        <i class="ph-fill ph-users-four text-coral text-xl"></i>
+                        <span>비슷한 유형</span>
+                    </h3>
+                    <div class="flex flex-wrap items-center gap-1">
+                        ${comboLabelsHtml}
+                    </div>
+                </div>
+
+                <div class="bg-white/95 rounded-2xl p-3.5 border border-stone-100">
+                    <div class="mb-1.5">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-softCoral text-coral">
+                            ${isExact3Match ? 'TOP 3 강점 완벽 일치 유형' : 'TOP 3 강점 조합 시너지 유형'}
+                        </span>
+                    </div>
+                    <h4 class="font-title text-sm text-darkBrown leading-snug mb-1.5">
+                        "${bestMatch.title}"
+                    </h4>
+                    <p class="text-[11px] text-warmGray leading-relaxed mb-3">
+                        <strong class="text-darkBrown">${top3[0].shortName} · ${top3[1].shortName} · ${top3[2].shortName}</strong> 지능이 함께 발달한 아이들은 세 가지 강점이 어우러져 아래와 같은 인물들과 닮은 잠재력을 보여줍니다.
+                    </p>
+                    <div class="grid grid-cols-1 gap-2">
+                        ${figuresHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Chart.js 방사형 차트 생성 함수
+        function renderRadarChart(results) {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            
+            if (radarChartInstance) {
+                radarChartInstance.destroy();
+            }
+
+            const labels = results.map(r => r.shortName);
+            const dataValues = results.map(r => r.score);
+
+            radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: `${childName}의 지능 점수`,
+                        data: dataValues,
+                        backgroundColor: 'rgba(43, 182, 148, 0.22)',
+                        borderColor: '#2BB694',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#FF7B6B',
+                        pointBorderColor: '#FFFFFF',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    animation: {
+                        duration: 600
+                    },
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 20,
+                            ticks: {
+                                stepSize: 4,
+                                display: false
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.07)'
+                            },
+                            angleLines: {
+                                color: 'rgba(0, 0, 0, 0.07)'
+                            },
+                            pointLabels: {
+                                font: {
+                                    family: "'Noto Sans KR', sans-serif",
+                                    size: 12,
+                                    weight: '700'
+                                },
+                                color: '#332F2C'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // 결과지 이미지로 저장 (html2canvas)
+        async function saveResultAsImage() {
+            const btn = document.getElementById('btn-save-img');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> 저장 중...';
+
+            try {
+                const captureArea = document.getElementById('result-capture-area');
+                const canvas = await html2canvas(captureArea, {
+                    scale: 2,
+                    backgroundColor: '#FFFFFF',
+                    useCORS: true,
+                    logging: false
+                });
+
+                const link = document.createElement('a');
+                const safeName = childName.replace(/[^a-zA-Z0-9가-힣]/g, '_') || '우리아이';
+                link.download = `${safeName}_다중지능_결과리포트.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+
+                showToast('결과지가 이미지로 저장되었습니다!', 'success');
+            } catch (error) {
+                console.error(error);
+                showToast('이미지 저장 중 문제가 발생했습니다. 화면 캡처나 인쇄 기능을 이용해 주세요.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+
+        // 검사 초기화 (다시 하기)
+        function resetTest() {
+            answers = {};
+            currentStep = 0;
+            document.getElementById('view-test').classList.add('hidden');
+            document.getElementById('view-test').dataset.active = 'false';
+            const viewResult = document.getElementById('view-result');
+            viewResult.classList.add('hidden');
+            viewResult.dataset.reset = 'true';
+            document.getElementById('view-intro').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
