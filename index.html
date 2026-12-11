@@ -122,8 +122,11 @@
 
         <!-- 상단 네비게이션 바 (인쇄 시 숨김) -->
         <header class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/70 shadow-2xs">
-            <div class="px-4 h-14 flex items-center justify-between">
-                <div class="flex items-center gap-2.5 cursor-pointer" onclick="resetTest()">
+            <div class="px-4 h-14 flex items-center gap-1.5">
+                <button id="btn-back" onclick="goBack()" aria-label="뒤로가기" class="hidden w-9 h-9 -ml-2 rounded-xl flex items-center justify-center text-darkBrown text-xl hover:bg-stone-100 active:scale-95 transition-all shrink-0">
+                    <i class="ph-bold ph-caret-left"></i>
+                </button>
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()">
                     <div class="w-8 h-8 rounded-xl bg-softMint flex items-center justify-center text-mint text-lg shrink-0">
                         <i class="ph-fill ph-plant"></i>
                     </div>
@@ -174,14 +177,15 @@
                             <label class="block text-xs font-bold text-darkBrown mb-1.5">
                                 아이 연령 (만 나이 기준)
                             </label>
+                            <p class="text-[11px] text-warmGray -mt-0.5 mb-2">선택한 연령의 발달 수준에 맞춘 문항으로 검사가 진행됩니다.</p>
                             <div class="grid grid-cols-3 gap-2" id="age-selector">
-                                <button type="button" onclick="selectAge('만 3세 (5세반)', this)" class="age-btn py-2.5 px-1.5 rounded-xl border-2 border-stone-200 bg-white text-xs font-bold text-warmGray hover:border-mint transition-all">
+                                <button type="button" onclick="selectAge('3', this)" class="age-btn py-2.5 px-1.5 rounded-xl border-2 border-stone-200 bg-white text-xs font-bold text-warmGray hover:border-mint transition-all">
                                     만 3세<span class="block text-[10px] font-normal mt-0.5">(5세반)</span>
                                 </button>
-                                <button type="button" onclick="selectAge('만 4세 (6세반)', this)" class="age-btn py-2.5 px-1.5 rounded-xl border-2 border-mint bg-softMint text-xs font-bold text-darkMint transition-all">
+                                <button type="button" onclick="selectAge('4', this)" class="age-btn py-2.5 px-1.5 rounded-xl border-2 border-mint bg-softMint text-xs font-bold text-darkMint transition-all">
                                     만 4세<span class="block text-[10px] font-normal mt-0.5">(6세반)</span>
                                 </button>
-                                <button type="button" onclick="selectAge('만 5세 (7세반)', this)" class="age-btn py-2.5 px-1.5 rounded-xl border-2 border-stone-200 bg-white text-xs font-bold text-warmGray hover:border-mint transition-all">
+                                <button type="button" onclick="selectAge('5', this)" class="age-btn py-2.5 px-1.5 rounded-xl border-2 border-stone-200 bg-white text-xs font-bold text-warmGray hover:border-mint transition-all">
                                     만 5세<span class="block text-[10px] font-normal mt-0.5">(7세반)</span>
                                 </button>
                             </div>
@@ -220,18 +224,6 @@
                     </div>
                 </div>
 
-                <!-- 척도 안내 가이드 -->
-                <div class="bg-softYellow/80 border border-mustard/30 rounded-2xl p-3 mb-4 text-center">
-                    <p class="text-xs font-semibold text-darkBrown">
-                        평소 우리 아이의 모습과 얼마나 비슷한가요?
-                    </p>
-                    <div class="flex justify-between items-center mt-1.5 text-[11px] text-warmGray font-medium px-2">
-                        <span>① 전혀 아니다</span>
-                        <span>③ 보통이다</span>
-                        <span>⑤ 매우 그렇다</span>
-                    </div>
-                </div>
-
                 <!-- 문항 카드 컨테이너 -->
                 <div id="questions-container" class="space-y-3.5">
                     <!-- JS로 동적 렌더링 -->
@@ -241,7 +233,7 @@
                 <div class="mt-6 flex items-center gap-2.5">
                     <button id="btn-prev" onclick="prevStep()" class="flex-1 bg-white hover:bg-stone-100 text-warmGray text-xs font-bold py-3.5 rounded-2xl border border-stone-200 transition-all flex items-center justify-center gap-1">
                         <i class="ph-bold ph-arrow-left"></i>
-                        <span>이전</span>
+                        <span id="btn-prev-text">이전</span>
                     </button>
                     <button id="btn-next" onclick="nextStep()" class="flex-[2] bg-mint hover:bg-darkMint text-white font-title text-base py-3.5 rounded-2xl shadow-md shadow-mint/25 transition-all flex items-center justify-center gap-1.5">
                         <span id="btn-next-text">다음 단계로</span>
@@ -263,9 +255,6 @@
                     <div class="flex gap-1.5">
                         <button onclick="saveResultAsImage()" id="btn-save-img" class="text-xs font-bold text-white bg-coral hover:bg-red-500 px-3 py-2 rounded-xl shadow-xs flex items-center gap-1 transition-colors shrink-0">
                             <i class="ph-bold ph-download-simple"></i> 이미지 저장
-                        </button>
-                        <button onclick="window.print()" class="text-xs font-bold text-darkBrown bg-white hover:bg-stone-100 px-2.5 py-2 rounded-xl border border-stone-200 flex items-center gap-1 transition-colors shrink-0">
-                            <i class="ph-bold ph-printer"></i> 인쇄
                         </button>
                     </div>
                 </div>
@@ -606,56 +595,166 @@
             }
         ];
 
-        // 32개 문항 (각 지능별 4문항씩, 기존보다 33% 확대)
-        const QUESTIONS = [
-            // 1. 언어 지능 (4문항)
-            { id: 1, type: 'linguistic', text: '그림책을 읽어줄 때 집중해서 듣고, 내용에 대해 질문을 많이 한다.' },
-            { id: 2, type: 'linguistic', text: '자신이 겪은 일이나 생각을 또래에 비해 풍부한 단어를 사용해 말로 잘 표현한다.' },
-            { id: 3, type: 'linguistic', text: '끝말잇기, 수수께끼, 재미있는 말장난이나 이야기 지어내기를 좋아한다.' },
-            { id: 4, type: 'linguistic', text: '간판의 글자나 동화책 속 단어를 유심히 살펴보며 읽으려고 시도한다.' },
+        // 연령별 문항 세트 (각 연령 32문항 = 8개 지능 × 4문항)
+        // 작성 원칙: 한 문항에 한 가지 행동만 묻기, 부모가 집에서 직접 볼 수 있는 행동,
+        // '또래에 비해' 같은 비교 기준 배제, '매우·잘·깊은' 같은 정도 표현 최소화(척도와 중복 방지)
+        const QUESTION_SETS = {
+            // 만 3세(36~47개월): 짧은 문장, 눈에 보이는 단순 행동, 어른과 함께하는 상황
+            '3': [
+                // 1. 언어 지능
+                { id: 1, type: 'linguistic', text: '그림책을 읽어 주면 주의 깊게 들으며 웃거나 따라 말하는 등 반응한다.' },
+                { id: 2, type: 'linguistic', text: '원하는 것이나 겪은 일을 세 단어 이상 이어서 말한다. (예: "엄마, 우유 더 줘")' },
+                { id: 3, type: 'linguistic', text: '그림책에 나오는 흉내 내는 말(쿵쿵, 깡충깡충)을 즐겨 따라 한다.' },
+                { id: 4, type: 'linguistic', text: '간판이나 책에 있는 글자를 가리키며 "이거 뭐라고 써 있어?" 하고 묻는다.' },
 
-            // 2. 논리수학 지능 (4문항)
-            { id: 5, type: 'logical', text: '장난감이나 블록을 색깔, 크기, 모양 등 나름의 기준대로 분류하고 정리한다.' },
-            { id: 6, type: 'logical', text: '숫자 세기, 규칙 찾기, 퍼즐 맞추기 같은 놀이에서 집중력을 보인다.' },
-            { id: 7, type: 'logical', text: '"이건 왜 그래?", "어떻게 되는 거야?"라며 사물의 원리나 이유를 자주 묻는다.' },
-            { id: 8, type: 'logical', text: '간식을 똑같이 나누거나 "누가 더 많을까?"처럼 양과 크기를 비교하는 데 관심이 많다.' },
+                // 2. 논리수학 지능
+                { id: 5, type: 'logical', text: '장난감을 정리할 때 같은 종류끼리 모아 둔다. (자동차는 자동차끼리, 인형은 인형끼리)' },
+                { id: 6, type: 'logical', text: '물건을 하나씩 손으로 짚으며 "하나, 둘, 셋…" 하고 세어 본다.' },
+                { id: 7, type: 'logical', text: '모양 맞추기 상자나 컵 끼우기처럼 맞는 자리를 찾는 놀이를 즐긴다.' },
+                { id: 8, type: 'logical', text: '"왜?", "이건 어떻게 돼?" 하는 질문을 자주 한다.' },
 
-            // 3. 공간 지능 (4문항)
-            { id: 9, type: 'spatial', text: '블록, 레고, 자석 교구 등으로 입체적인 구조물이나 탈것을 잘 만든다.' },
-            { id: 10, type: 'spatial', text: '그림을 그릴 때 색깔을 다양하게 쓰거나 사물의 특징을 디테일하게 표현한다.' },
-            { id: 11, type: 'spatial', text: '한 번 가본 장소나 길, 그림 속 숨은 그림을 금방 기억하고 잘 찾아낸다.' },
-            { id: 12, type: 'spatial', text: '종이접기나 여러 조각 그림 퍼즐을 맞출 때 모양의 방향을 잘 파악한다.' },
+                // 3. 공간 지능
+                { id: 9, type: 'spatial', text: '블록을 쌓거나 늘어놓아 탑, 기차 같은 것을 만든다.' },
+                { id: 10, type: 'spatial', text: '동그라미나 선을 그려 놓고 "이건 엄마야"처럼 무엇을 그렸는지 말한다.' },
+                { id: 11, type: 'spatial', text: '자주 가는 놀이터나 마트에서 좋아하는 곳(그네, 과자 코너)을 기억하고 먼저 찾아간다.' },
+                { id: 12, type: 'spatial', text: '4~6조각짜리 그림 퍼즐을 조각을 이리저리 돌려 가며 맞춘다.' },
 
-            // 4. 신체운동 지능 (4문항)
-            { id: 13, type: 'bodily', text: '달리기, 점프, 균형 잡기, 공놀이 등 몸을 움직이는 신체 놀이를 매우 즐긴다.' },
-            { id: 14, type: 'bodily', text: '가위질, 종이접기, 구슬 꿰기, 젓가락질 등 손을 정교하게 쓰는 활동을 잘한다.' },
-            { id: 15, type: 'bodily', text: '동물이나 만화 주인공의 행동, 표정을 몸짓으로 실감 나게 흉내 낸다.' },
-            { id: 16, type: 'bodily', text: '새로운 놀이기구나 자전거, 킥보드 같은 운동 기구 타는 법을 빠르게 익힌다.' },
+                // 4. 신체운동 지능
+                { id: 13, type: 'bodily', text: '뛰기, 점프, 계단 오르내리기처럼 몸을 움직이는 놀이를 즐긴다.' },
+                { id: 14, type: 'bodily', text: '스티커 붙이기, 큰 구슬 꿰기처럼 손끝을 쓰는 놀이를 잘한다.' },
+                { id: 15, type: 'bodily', text: '토끼나 오리 같은 동물의 움직임을 몸으로 흉내 낸다.' },
+                { id: 16, type: 'bodily', text: '미끄럼틀이나 세발자전거 같은 놀이기구를 처음 타 봐도 금방 익숙해진다.' },
 
-            // 5. 음악 지능 (4문항)
-            { id: 17, type: 'musical', text: '동요나 광고 음악의 멜로디와 가사를 금방 외워서 흥얼거리며 따라 부른다.' },
-            { id: 18, type: 'musical', text: '음악이 나오면 자연스럽게 리듬에 맞춰 손뼉을 치거나 몸을 흔든다.' },
-            { id: 19, type: 'musical', text: '빗소리, 새소리, 악기 소리 등 주변의 다양한 소리에 민감하게 반응하고 구별한다.' },
-            { id: 20, type: 'musical', text: '장난감이나 냄비, 컵 등을 두드리며 나름의 박자와 리듬을 만들어 연주하길 좋아한다.' },
+                // 5. 음악 지능
+                { id: 17, type: 'musical', text: '좋아하는 동요를 혼자 놀면서 흥얼거린다.' },
+                { id: 18, type: 'musical', text: '음악이 나오면 몸을 흔들거나 손뼉을 친다.' },
+                { id: 19, type: 'musical', text: '초인종이나 강아지 짖는 소리 같은 주변 소리를 듣고 "무슨 소리야?" 하고 묻는다.' },
+                { id: 20, type: 'musical', text: '북, 탬버린, 냄비 뚜껑 등을 두드려 소리를 내며 논다.' },
 
-            // 6. 대인관계 지능 (4문항)
-            { id: 21, type: 'interpersonal', text: '친구들과 어울려 함께 노는 것을 좋아하고 새로운 친구에게도 먼저 잘 다가간다.' },
-            { id: 22, type: 'interpersonal', text: '가족이나 친구가 슬퍼하거나 아파할 때 걱정해 주고 위로하려는 모습을 보인다.' },
-            { id: 23, type: 'interpersonal', text: '역할놀이를 할 때 친구들과 순서를 정하거나 의견을 조율하며 잘 이끈다.' },
-            { id: 24, type: 'interpersonal', text: '상대방의 표정이나 말투만 보고도 기분이 좋은지 화가 났는지 금방 알아차린다.' },
+                // 6. 대인관계 지능
+                { id: 21, type: 'interpersonal', text: '다른 아이들이 노는 곳에 가서 곁에서 함께 놀고 싶어 한다.' },
+                { id: 22, type: 'interpersonal', text: '가족이 울거나 아파하면 다가와 쓰다듬거나 "괜찮아?"라고 말하며 걱정해 준다.' },
+                { id: 23, type: 'interpersonal', text: '어른이 옆에서 도와주면 장난감을 친구와 번갈아 가지고 논다.' },
+                { id: 24, type: 'interpersonal', text: '엄마나 아빠가 화났는지, 기분이 좋은지를 표정만 보고도 알아챈다.' },
 
-            // 7. 자기성찰 지능 (4문항)
-            { id: 25, type: 'intrapersonal', text: '자신이 좋아하는 것과 싫어하는 것, 하고 싶은 일을 분명하게 알고 표현한다.' },
-            { id: 26, type: 'intrapersonal', text: '혼자서도 자신이 좋아하는 놀이나 활동에 차분히 몰입해서 시간을 보낼 수 있다.' },
-            { id: 27, type: 'intrapersonal', text: '"기분 좋아", "속상했어"처럼 자신의 감정 상태를 말로 잘 이야기한다.' },
-            { id: 28, type: 'intrapersonal', text: '어려운 과제나 퍼즐에 부딪혀도 쉽게 포기하지 않고 스스로 해결해 보려고 노력한다.' },
+                // 7. 자기성찰 지능
+                { id: 25, type: 'intrapersonal', text: '"내가 할래!", "이거 싫어"처럼 원하는 것과 싫은 것을 분명하게 말한다.' },
+                { id: 26, type: 'intrapersonal', text: '좋아하는 놀이를 할 때는 혼자서도 한동안 집중해서 논다.' },
+                { id: 27, type: 'intrapersonal', text: '"좋아", "무서워", "속상해" 같은 말로 자기 기분을 표현한다.' },
+                { id: 28, type: 'intrapersonal', text: '신발 신기나 옷 입기를 어른이 도와주려 해도 스스로 해 보려고 한다.' },
 
-            // 8. 자연친화 지능 (4문항)
-            { id: 29, type: 'naturalist', text: '강아지, 곤충, 꽃, 나무 등 동식물에 깊은 애정과 호기심을 보인다.' },
-            { id: 30, type: 'naturalist', text: '바깥 산책을 할 때 나뭇잎, 돌멩이, 개미 등을 유심히 관찰하고 모으기를 좋아한다.' },
-            { id: 31, type: 'naturalist', text: '날씨, 계절의 변화, 구름 모양, 공룡이나 우주 같은 자연 현상에 관심이 많다.' },
-            { id: 32, type: 'naturalist', text: '화분에 물을 주거나 반려동물에게 먹이를 챙겨주는 등 생명을 돌보는 일에 적극적이다.' }
-        ];
+                // 8. 자연친화 지능
+                { id: 29, type: 'naturalist', text: '강아지, 개미, 꽃 같은 동식물을 보면 다가가서 한참 들여다본다.' },
+                { id: 30, type: 'naturalist', text: '산책할 때 나뭇잎, 돌멩이, 솔방울 등을 주워 모은다.' },
+                { id: 31, type: 'naturalist', text: '비, 눈, 바람 같은 날씨 변화를 신기해하며 이야기한다.' },
+                { id: 32, type: 'naturalist', text: '화분에 물 주기나 물고기 밥 주기를 자기가 하고 싶어 한다.' }
+            ],
+            // 만 4세(48~59개월): 또래 놀이, 원리에 대한 호기심, 간단한 기준과 순서
+            '4': [
+                // 1. 언어 지능
+                { id: 1, type: 'linguistic', text: '그림책을 읽어 주면 내용에 대해 "왜 그랬어?", "그다음엔 어떻게 돼?" 하고 묻는다.' },
+                { id: 2, type: 'linguistic', text: '그날 있었던 일을 "먼저 ~하고, 그다음에 ~했어"처럼 순서대로 이야기한다.' },
+                { id: 3, type: 'linguistic', text: '끝말잇기나 수수께끼 같은 말놀이를 즐긴다.' },
+                { id: 4, type: 'linguistic', text: '간판이나 그림책의 글자를 보고 읽어 보려고 한다.' },
+
+                // 2. 논리수학 지능
+                { id: 5, type: 'logical', text: '장난감이나 블록을 색깔, 크기, 모양 중 한 가지 기준으로 나누어 정리한다.' },
+                { id: 6, type: 'logical', text: '10개 정도의 물건을 하나씩 짚으며 정확하게 센다.' },
+                { id: 7, type: 'logical', text: '"이건 왜 그래?", "이건 어떻게 움직여?"처럼 원리나 이유를 자주 묻는다.' },
+                { id: 8, type: 'logical', text: '간식을 나눌 때 "누구 게 더 많아?" 하고 양을 비교한다.' },
+
+                // 3. 공간 지능
+                { id: 9, type: 'spatial', text: '블록이나 레고로 집, 자동차처럼 모양을 갖춘 것을 만든다.' },
+                { id: 10, type: 'spatial', text: '그림을 그릴 때 여러 가지 색을 골라 쓴다.' },
+                { id: 11, type: 'spatial', text: '한두 번 가 본 길이나 장소를 기억한다.' },
+                { id: 12, type: 'spatial', text: '10조각 안팎의 그림 퍼즐을 혼자 맞춘다.' },
+
+                // 4. 신체운동 지능
+                { id: 13, type: 'bodily', text: '달리기, 점프, 공놀이처럼 몸을 많이 쓰는 놀이를 즐긴다.' },
+                { id: 14, type: 'bodily', text: '가위질이나 종이접기처럼 손을 섬세하게 쓰는 활동을 잘한다.' },
+                { id: 15, type: 'bodily', text: '동물이나 만화 주인공의 동작을 몸짓으로 실감 나게 흉내 낸다.' },
+                { id: 16, type: 'bodily', text: '킥보드나 보조 바퀴 자전거 타는 법을 빨리 익힌다.' },
+
+                // 5. 음악 지능
+                { id: 17, type: 'musical', text: '동요의 가사와 멜로디를 금방 외워 따라 부른다.' },
+                { id: 18, type: 'musical', text: '음악이 나오면 박자에 맞춰 손뼉을 치거나 몸을 흔든다.' },
+                { id: 19, type: 'musical', text: '빗소리, 새소리 같은 주변 소리를 듣고 무슨 소리인지 알아맞힌다.' },
+                { id: 20, type: 'musical', text: '냄비나 컵 같은 물건을 두드리며 박자를 만들어 논다.' },
+
+                // 6. 대인관계 지능
+                { id: 21, type: 'interpersonal', text: '처음 만난 또래에게도 먼저 다가가 같이 놀자고 한다.' },
+                { id: 22, type: 'interpersonal', text: '친구나 가족이 속상해하면 위로해 주려고 한다.' },
+                { id: 23, type: 'interpersonal', text: '역할놀이를 할 때 "너는 손님 해, 나는 요리사 할게"처럼 역할을 나누자고 한다.' },
+                { id: 24, type: 'interpersonal', text: '다른 사람의 표정이나 말투를 보고 기분을 알아챈다.' },
+
+                // 7. 자기성찰 지능
+                { id: 25, type: 'intrapersonal', text: '하고 싶은 놀이나 일을 분명하게 말한다.' },
+                { id: 26, type: 'intrapersonal', text: '혼자서도 좋아하는 놀이를 오랫동안 집중해서 한다.' },
+                { id: 27, type: 'intrapersonal', text: '"기분 좋아", "속상했어"처럼 자기 기분을 말로 표현한다.' },
+                { id: 28, type: 'intrapersonal', text: '퍼즐이나 만들기가 잘 안 돼도 쉽게 포기하지 않고 다시 해 본다.' },
+
+                // 8. 자연친화 지능
+                { id: 29, type: 'naturalist', text: '강아지, 곤충, 꽃 같은 동식물에 호기심이 많다.' },
+                { id: 30, type: 'naturalist', text: '산책할 때 나뭇잎, 돌멩이, 개미 등을 멈춰 서서 들여다본다.' },
+                { id: 31, type: 'naturalist', text: '낙엽, 눈, 구름 모양처럼 날씨나 계절이 바뀌는 모습에 관심이 많다.' },
+                { id: 32, type: 'naturalist', text: '화분에 물 주기나 반려동물 밥 챙기기를 스스로 하려고 한다.' }
+            ],
+            // 만 5세(60~71개월): 이유 설명, 규칙과 전략, 갈등 조정, 자기 조절
+            '5': [
+                // 1. 언어 지능
+                { id: 1, type: 'linguistic', text: '그림책을 읽은 뒤 줄거리를 순서대로 다시 이야기한다.' },
+                { id: 2, type: 'linguistic', text: '"왜냐하면~"이라는 말을 써서 자기 생각의 이유를 설명한다.' },
+                { id: 3, type: 'linguistic', text: '끝말잇기나 스무고개 같은 말놀이를 즐긴다.' },
+                { id: 4, type: 'linguistic', text: '자기 이름이나 아는 낱말을 보고 베끼지 않고 혼자서 쓴다.' },
+
+                // 2. 논리수학 지능
+                { id: 5, type: 'logical', text: '물건을 나눈 뒤 "이건 동그라미라서 여기 놨어"처럼 나눈 기준을 말한다.' },
+                { id: 6, type: 'logical', text: '"사탕 3개에 2개를 더하면 몇 개야?" 같은 간단한 셈을 즐긴다.' },
+                { id: 7, type: 'logical', text: '"빨강-파랑-빨강-파랑"처럼 반복되는 규칙을 보고 다음에 올 것을 맞힌다.' },
+                { id: 8, type: 'logical', text: '보드게임을 할 때 이기려면 어떻게 해야 할지 궁리한다.' },
+
+                // 3. 공간 지능
+                { id: 9, type: 'spatial', text: '설명서 그림을 보고 블록이나 레고를 똑같이 따라 만든다.' },
+                { id: 10, type: 'spatial', text: '그림을 그릴 때 배경까지 그려 넣어 하나의 장면으로 완성한다.' },
+                { id: 11, type: 'spatial', text: '자주 가는 길을 "저기서 오른쪽으로 돌아야 해"처럼 방향을 넣어 설명한다.' },
+                { id: 12, type: 'spatial', text: '20조각 이상의 그림 퍼즐을 혼자 맞춘다.' },
+
+                // 4. 신체운동 지능
+                { id: 13, type: 'bodily', text: '한 발 뛰기나 줄넘기처럼 균형을 잡아야 하는 운동을 잘한다.' },
+                { id: 14, type: 'bodily', text: '선을 따라 가위로 꼼꼼하게 오린다.' },
+                { id: 15, type: 'bodily', text: '몸짓 퀴즈나 역할놀이에서 인물의 동작과 표정을 실감 나게 표현한다.' },
+                { id: 16, type: 'bodily', text: '두발자전거나 인라인처럼 새로운 운동을 연습해서 빨리 익힌다.' },
+
+                // 5. 음악 지능
+                { id: 17, type: 'musical', text: '새로 배운 노래를 가사와 음을 틀리지 않고 끝까지 부른다.' },
+                { id: 18, type: 'musical', text: '음악이 빨라지거나 느려지면 그에 맞춰 춤추는 속도를 바꾼다.' },
+                { id: 19, type: 'musical', text: '피아노, 북, 리코더처럼 서로 다른 악기 소리를 듣고 구별한다.' },
+                { id: 20, type: 'musical', text: '아는 노래에 자기가 만든 가사를 붙여 부른다.' },
+
+                // 6. 대인관계 지능
+                { id: 21, type: 'interpersonal', text: '여러 친구와 함께 규칙을 정해 놀이한다.' },
+                { id: 22, type: 'interpersonal', text: '친구가 속상해 보이면 "왜 그래?" 하고 먼저 물어본다.' },
+                { id: 23, type: 'interpersonal', text: '놀이 중 의견이 다르면 "그럼 번갈아 하자"처럼 해결 방법을 내놓는다.' },
+                { id: 24, type: 'interpersonal', text: '"OO이가 서운했나 봐"처럼 다른 사람의 마음을 짐작해서 말한다.' },
+
+                // 7. 자기성찰 지능
+                { id: 25, type: 'intrapersonal', text: '"나는 그림은 잘하는데 줄넘기는 어려워"처럼 자기가 잘하는 것과 어려워하는 것을 말한다.' },
+                { id: 26, type: 'intrapersonal', text: '하고 싶은 만들기나 놀이를 시작하면 끝까지 완성한다.' },
+                { id: 27, type: 'intrapersonal', text: '"친구가 장난감을 뺏어서 화가 났어"처럼 기분과 그 이유를 함께 말한다.' },
+                { id: 28, type: 'intrapersonal', text: '화가 나거나 속상할 때 잠시 쉬거나 숨을 고르며 스스로 마음을 가라앉힌다.' },
+
+                // 8. 자연친화 지능
+                { id: 29, type: 'naturalist', text: '좋아하는 동물이나 곤충의 이름과 특징을 여러 가지 알고 있다.' },
+                { id: 30, type: 'naturalist', text: '나뭇잎, 돌, 조개껍데기 등을 모아 모양이나 색깔별로 나눈다.' },
+                { id: 31, type: 'naturalist', text: '"얼음은 왜 녹아?", "비는 어디서 와?"처럼 자연 현상의 이유를 궁금해한다.' },
+                { id: 32, type: 'naturalist', text: '식물이나 반려동물 돌보기를 맡기면 잊지 않고 꾸준히 챙긴다.' }
+            ]
+        };
+
+        const AGE_LABELS = { '3': '만 3세 (5세반)', '4': '만 4세 (6세반)', '5': '만 5세 (7세반)' };
+        let childAgeKey = '4';
+        let QUESTIONS = QUESTION_SETS[childAgeKey];
+        let answersAgeKey = null; // 현재 응답이 어느 연령 문항에 대한 것인지
 
         // 전역 상태 변수
         let childName = '';
@@ -690,12 +789,13 @@
         }
 
         // 연령 선택 버튼 핸들러
-        function selectAge(ageStr, btnEl) {
-            childAge = ageStr;
+        function selectAge(ageKey, btnEl) {
+            childAgeKey = ageKey;
+            childAge = AGE_LABELS[ageKey];
             document.querySelectorAll('.age-btn').forEach(btn => {
-                btn.className = 'age-btn py-3 px-2 rounded-xl border-2 border-stone-200 bg-white text-sm font-bold text-warmGray hover:border-mint transition-all';
+                btn.className = 'age-btn py-2.5 px-1.5 rounded-xl border-2 border-stone-200 bg-white text-xs font-bold text-warmGray hover:border-mint transition-all';
             });
-            btnEl.className = 'age-btn py-3 px-2 rounded-xl border-2 border-mint bg-softMint text-sm font-bold text-darkMint transition-all';
+            btnEl.className = 'age-btn py-2.5 px-1.5 rounded-xl border-2 border-mint bg-softMint text-xs font-bold text-darkMint transition-all';
         }
 
         // 검사 시작
@@ -704,15 +804,16 @@
             childName = nameInput || '우리 아이';
             currentStep = 0;
 
-            document.getElementById('view-intro').classList.add('hidden');
-            const viewTest = document.getElementById('view-test');
-            viewTest.classList.remove('hidden');
-            viewTest.dataset.active = 'true';
-            document.getElementById('view-result').dataset.reset = '';
+            // 선택한 연령의 문항 세트 적용 (연령이 바뀌었을 때만 이전 응답 초기화)
+            if (answersAgeKey !== childAgeKey) {
+                answers = {};
+                answersAgeKey = childAgeKey;
+            }
+            QUESTIONS = QUESTION_SETS[childAgeKey];
 
+            showView('test');
             renderStepQuestions();
             updateProgress();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         // 현재 스텝의 문항 렌더링
@@ -768,7 +869,7 @@
 
             // 하단 버튼 상태 업데이트
             document.getElementById('step-indicator').textContent = `${currentStep + 1} / ${TOTAL_STEPS} 단계`;
-            document.getElementById('btn-prev').style.visibility = currentStep === 0 ? 'hidden' : 'visible';
+            document.getElementById('btn-prev-text').textContent = currentStep === 0 ? '처음 화면' : '이전 단계';
             
             const nextBtnText = document.getElementById('btn-next-text');
             if (currentStep === TOTAL_STEPS - 1) {
@@ -818,6 +919,43 @@
                 currentStep--;
                 renderStepQuestions();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                goToIntro();
+            }
+        }
+
+        // 화면 전환 공통 함수
+        function showView(name) {
+            ['intro', 'test', 'result'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== name);
+            });
+            document.getElementById('btn-back').classList.toggle('hidden', name === 'intro');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 처음 화면으로 (응답은 유지 → 같은 연령으로 다시 시작하면 이어서 진행)
+        function goToIntro() {
+            showView('intro');
+        }
+
+        // 상단 뒤로가기: 결과 → 마지막 단계 / 문항 → 이전 단계 / 1단계 → 처음 화면
+        function goBack() {
+            if (!document.getElementById('view-result').classList.contains('hidden')) {
+                currentStep = TOTAL_STEPS - 1;
+                showView('test');
+                renderStepQuestions();
+                updateProgress();
+            } else if (!document.getElementById('view-test').classList.contains('hidden')) {
+                prevStep();
+            }
+        }
+
+        // 로고 클릭: 결과 화면에서는 새 검사, 문항 중에는 응답 유지한 채 처음 화면
+        function goHome() {
+            if (!document.getElementById('view-result').classList.contains('hidden')) {
+                resetTest();
+            } else {
+                goToIntro();
             }
         }
 
@@ -852,10 +990,7 @@
 
         // 결과 계산 및 리포트 화면 렌더링
         function showResultReport() {
-            document.getElementById('view-test').classList.add('hidden');
-            document.getElementById('view-test').dataset.active = 'false';
-            const viewResult = document.getElementById('view-result');
-            viewResult.classList.remove('hidden');
+            showView('result');
 
             // 기본 정보 바인딩
             document.getElementById('res-child-name').textContent = childName;
@@ -1137,14 +1272,9 @@
         // 검사 초기화 (다시 하기)
         function resetTest() {
             answers = {};
+            answersAgeKey = null;
             currentStep = 0;
-            document.getElementById('view-test').classList.add('hidden');
-            document.getElementById('view-test').dataset.active = 'false';
-            const viewResult = document.getElementById('view-result');
-            viewResult.classList.add('hidden');
-            viewResult.dataset.reset = 'true';
-            document.getElementById('view-intro').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showView('intro');
         }
     </script>
 </body>
