@@ -123,9 +123,9 @@
         <!-- 상단 네비게이션 바 (인쇄 시 숨김) -->
         <header class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/70 shadow-2xs">
             <!-- 최상단 진노랑 유치원 타이틀 배너 -->
-            <div class="bg-amber-400 px-3 py-2 text-center border-b border-amber-500/30 shadow-2xs">
-                <p class="font-title text-[15px] text-darkBrown tracking-wide flex items-center justify-center gap-1.5">
-                    <i class="ph-fill ph-sparkle text-white drop-shadow-2xs"></i>
+            <div class="bg-amber-400 px-2 py-2 text-center border-b border-amber-500/30 shadow-2xs overflow-hidden">
+                <p class="font-title text-[clamp(12px,3.7vw,15px)] text-darkBrown tracking-tight flex items-center justify-center gap-1 whitespace-nowrap">
+                    <i class="ph-fill ph-sparkle text-white drop-shadow-2xs shrink-0"></i>
                     <span>하버드킨더유치원 유아 다중지능 발달 관찰 프로그램</span>
                 </p>
             </div>
@@ -135,8 +135,8 @@
                         <i class="ph-fill ph-plant"></i>
                     </div>
                     <div>
-                        <h1 class="font-title text-lg text-darkBrown leading-none">우리 아이의 강점 지능 찾기</h1>
-                        <p class="text-[10px] text-warmGray mt-0.5">유아 관찰 발달 검사</p>
+                        <h1 class="font-title text-[clamp(16px,4.5vw,18px)] text-darkBrown leading-none whitespace-nowrap">우리 아이의 강점 지능 찾기</h1>
+                        <p class="text-[10px] text-warmGray mt-0.5 whitespace-nowrap">유아 관찰 발달 검사</p>
                     </div>
                 </div>
             </div>
@@ -150,27 +150,26 @@
             ========================================================= -->
             <section id="view-intro" class="fade-in">
                 <div class="bg-white rounded-3xl p-5 shadow-md border border-stone-100">
-                    <!-- 상단 일러스트 배너 -->
-                    <div class="bg-gradient-to-br from-softMint via-softYellow to-softCoral rounded-2xl p-4 mb-5 flex items-center justify-between gap-2">
+                    <!-- 상단 배너 -->
+                    <div class="bg-gradient-to-br from-softMint via-softYellow to-softCoral rounded-2xl p-4 mb-5">
                         <div>
-                            <span class="inline-block bg-white/85 text-darkMint text-[11px] font-bold px-2 py-0.5 rounded-md mb-1.5">
+                            <span class="inline-block bg-white/85 text-darkMint text-[clamp(10px,2.8vw,11px)] font-bold px-2 py-0.5 rounded-md mb-1.5 whitespace-nowrap">
                                 하워드 가드너 다중지능 이론
                             </span>
-                            <h2 class="font-title text-2xl text-darkBrown leading-tight">
-                                우리 아이의<br>강점 지능 찾기
+                            <h2 class="font-title text-[clamp(20px,5.5vw,24px)] text-darkBrown leading-snug whitespace-nowrap tracking-tight">
+                                우리 아이의 강점 지능 찾기
                             </h2>
                         </div>
-                        <div class="text-4xl select-none shrink-0">🎨🧩🎵</div>
                     </div>
 
-                    <p class="text-xs leading-relaxed text-warmGray mb-5">
-                        모든 아이는 저마다 다른 빛깔의 재능을 가지고 태어납니다. 만 3세 아이의 평소 가정 내 놀이와 일상 행동을 떠올리며 <strong class="text-darkBrown">총 32개 문항(약 4분 소요)</strong>에 편안하게 응답해 주세요.
+                    <p class="text-xs leading-relaxed text-warmGray mb-5 break-keep">
+                        모든 아이는 저마다 다른 빛깔의 재능을 가지고 태어납니다. 우리 아이의 평소 가정 내 놀이와 일상 행동을 떠올리며 <strong class="text-darkBrown whitespace-nowrap">총 32개 문항(약 4분 소요)</strong>에 편안하게 응답해 주세요.
                     </p>
 
                     <!-- 유아 기본 정보 입력 폼 -->
                     <div class="space-y-4 bg-cream p-4 rounded-2xl border border-stone-200/60">
                         <div>
-                            <label for="child-name" class="block text-xs font-bold text-darkBrown mb-1.5">
+                            <label for="child-name" class="block text-xs font-bold text-darkBrown mb-1.5 whitespace-nowrap">
                                 아이 이름 <span class="text-[11px] font-normal text-warmGray">(결과지에 표시됩니다)</span>
                             </label>
                             <input type="text" id="child-name" maxlength="12" placeholder="" 
@@ -178,17 +177,17 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-darkBrown mb-1.5">
-                                아이 연령 (만 나이 기준)
+                            <label class="block text-xs font-bold text-darkBrown mb-1.5 whitespace-nowrap">
+                                아이 연령 <span class="text-[11px] font-normal text-warmGray">(만 나이 기준)</span>
                             </label>
                             <div class="grid grid-cols-3 gap-2" id="age-selector">
-                                <button type="button" onclick="selectAge('만 3세 (5세반)', this)" class="age-btn py-2.5 px-1.5 rounded-xl border-2 border-mint bg-softMint text-xs font-bold text-darkMint transition-all">
+                                <button type="button" onclick="selectAge('만 3세 (5세반)', this)" class="age-btn py-2.5 px-1 rounded-xl border-2 border-mint bg-softMint text-xs font-bold text-darkMint transition-all whitespace-nowrap">
                                     만 3세<span class="block text-[10px] font-normal mt-0.5">(5세반)</span>
                                 </button>
-                                <button type="button" onclick="selectAge('만 4세 (6세반)', this)" class="age-btn py-2.5 px-1.5 rounded-xl border-2 border-stone-200 bg-white text-xs font-bold text-warmGray hover:border-mint transition-all">
+                                <button type="button" onclick="selectAge('만 4세 (6세반)', this)" class="age-btn py-2.5 px-1 rounded-xl border-2 border-stone-200 bg-white text-xs font-bold text-warmGray hover:border-mint transition-all whitespace-nowrap">
                                     만 4세<span class="block text-[10px] font-normal mt-0.5">(6세반)</span>
                                 </button>
-                                <button type="button" onclick="selectAge('만 5세 (7세반)', this)" class="age-btn py-2.5 px-1.5 rounded-xl border-2 border-stone-200 bg-white text-xs font-bold text-warmGray hover:border-mint transition-all">
+                                <button type="button" onclick="selectAge('만 5세 (7세반)', this)" class="age-btn py-2.5 px-1 rounded-xl border-2 border-stone-200 bg-white text-xs font-bold text-warmGray hover:border-mint transition-all whitespace-nowrap">
                                     만 5세<span class="block text-[10px] font-normal mt-0.5">(7세반)</span>
                                 </button>
                             </div>
@@ -196,13 +195,13 @@
                     </div>
 
                     <!-- 검사 안내 팁 -->
-                    <div class="mt-4 flex items-start gap-2 text-[11px] text-warmGray bg-stone-50 p-3 rounded-xl leading-relaxed">
+                    <div class="mt-4 flex items-start gap-2 text-[11px] text-warmGray bg-stone-50 p-3 rounded-xl leading-relaxed break-keep">
                         <i class="ph-fill ph-info text-mint text-sm shrink-0 mt-0.5"></i>
                         <p>정답이 있는 시험이 아니므로, 잘하는 것뿐만 아니라 아이가 <strong>평소 흥미를 보이고 즐겨 하는 행동</strong>을 기준으로 체크해 주세요.</p>
                     </div>
 
                     <!-- 시작 버튼 -->
-                    <button onclick="startTest()" class="mt-5 w-full bg-mint hover:bg-darkMint active:scale-[0.98] text-white font-title text-lg py-3.5 rounded-2xl shadow-md shadow-mint/30 transition-all flex items-center justify-center gap-2">
+                    <button onclick="startTest()" class="mt-5 w-full bg-mint hover:bg-darkMint active:scale-[0.98] text-white font-title text-lg py-3.5 rounded-2xl shadow-md shadow-mint/30 transition-all flex items-center justify-center gap-2 whitespace-nowrap">
                         <span>검사 시작하기</span>
                         <i class="ph-bold ph-arrow-right"></i>
                     </button>
@@ -282,23 +281,28 @@
                     
                     <!-- 1. 리포트 헤더 -->
                     <div class="text-center border-b border-stone-100 pb-4">
-                        <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-softMint text-darkMint text-[11px] font-bold mb-1.5">
+                        <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-softMint text-darkMint text-[11px] font-bold mb-1.5 whitespace-nowrap">
                             <i class="ph-fill ph-certificate"></i> 우리 아이의 강점 지능 찾기 리포트
                         </div>
-                        <h2 class="font-title text-xl text-darkBrown leading-snug">
-                            <span id="res-child-name" class="text-mint">우리 아이</span> 어린이의<br>강점 지능 리포트
+                        <h2 class="font-title text-[clamp(18px,5vw,21px)] text-darkBrown leading-snug whitespace-nowrap">
+                            <span id="res-child-name" class="text-mint">우리 아이</span> 어린이의 강점 지능 리포트
                         </h2>
-                        <p class="text-[11px] text-warmGray mt-1">
+                        <p class="text-[11px] text-warmGray mt-1 whitespace-nowrap">
                             연령: <span id="res-child-age" class="font-semibold text-darkBrown">만 4세</span> · <span id="res-date"></span>
                         </p>
                     </div>
 
                     <!-- 2. 핵심 강점 지능 TOP 3 하이라이트 배지 (세로 1열 스택) -->
-                    <div class="bg-gradient-to-br from-softMint/70 via-cream to-softYellow/70 rounded-2xl p-4 border border-mint/20 print-break-inside-avoid">
-                        <h3 class="font-title text-base text-darkBrown mb-0.5 flex items-center gap-1.5">
-                            <i class="ph-fill ph-crown text-mustard text-xl"></i>
-                            <span>가장 반짝이는 강점 지능 TOP 3</span>
-                        </h3>
+                    <div id="section-top3" class="bg-gradient-to-br from-softMint/70 via-cream to-softYellow/70 rounded-2xl p-4 border border-mint/20 print-break-inside-avoid">
+                        <div class="flex items-start justify-between gap-2 mb-0.5">
+                            <h3 class="font-title text-base text-darkBrown flex items-center gap-1.5">
+                                <i class="ph-fill ph-crown text-mustard text-xl shrink-0"></i>
+                                <span>가장 반짝이는 강점 지능 TOP 3</span>
+                            </h3>
+                            <button type="button" data-capture-target="section-top3" data-capture-label="강점_TOP3" onclick="saveSectionAsImage('section-top3', '강점_TOP3', this)" class="no-print shrink-0 text-[11px] font-bold text-darkMint bg-white hover:bg-softMint px-2.5 py-1 rounded-lg border border-mint/30 shadow-2xs flex items-center gap-1 transition-colors whitespace-nowrap">
+                                <i class="ph-bold ph-download-simple"></i> 다운로드
+                            </button>
+                        </div>
                         <p class="text-[11px] text-warmGray mb-3">아이가 일상에서 가장 높은 잠재력을 보이는 영역입니다.</p>
                         
                         <div id="top-intelligences-badges" class="grid grid-cols-1 gap-2.5">
@@ -312,7 +316,16 @@
                     </div>
 
                     <!-- 3. 8대 지능 시각화 (세로 1열 배치: 방사형 차트 -> 막대 그래프) -->
-                    <div class="grid grid-cols-1 gap-5 print-break-inside-avoid">
+                    <div id="section-charts" class="bg-white rounded-2xl p-3.5 border border-stone-200/70 space-y-5 print-break-inside-avoid">
+                        <div class="flex items-center justify-between gap-2 border-b border-stone-100 pb-2">
+                            <h3 class="font-title text-base text-darkBrown flex items-center gap-1.5">
+                                <i class="ph-fill ph-chart-donut text-mint text-xl shrink-0"></i>
+                                <span>8대 지능 균형도 및 점수</span>
+                            </h3>
+                            <button type="button" data-capture-target="section-charts" data-capture-label="8대지능_차트" onclick="saveSectionAsImage('section-charts', '8대지능_차트', this)" class="no-print shrink-0 text-[11px] font-bold text-darkMint bg-softMint/70 hover:bg-softMint px-2.5 py-1 rounded-lg border border-mint/30 shadow-2xs flex items-center gap-1 transition-colors whitespace-nowrap">
+                                <i class="ph-bold ph-download-simple"></i> 다운로드
+                            </button>
+                        </div>
                         <!-- 방사형 차트 -->
                         <div class="bg-cream rounded-2xl p-3.5 border border-stone-200/60">
                             <h4 class="text-xs font-bold text-center text-darkBrown mb-1.5">8각형 다중지능 균형도</h4>
@@ -327,9 +340,10 @@
                                 <span>영역별 발달 점수 (20점 만점)</span>
                                 <span id="avg-score-badge" class="text-[10px] font-bold text-darkMint bg-softMint px-2 py-0.5 rounded-full">평균 0.0점</span>
                             </h4>
-                            <div class="flex items-center justify-end gap-3 text-[10px] font-semibold text-warmGray mb-2">
-                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#2BB694] inline-block"></span>강점 지능</span>
-                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#F97316] inline-block"></span>약점 지능</span>
+                            <div class="flex items-center justify-end gap-2.5 text-[10px] font-semibold text-warmGray mb-2">
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#2BB694] inline-block"></span>강점</span>
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#F5B82E] inline-block"></span>균형</span>
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#F97316] inline-block"></span>약점</span>
                             </div>
                             <div id="score-bars-container" class="space-y-2">
                                 <!-- JS로 동적 생성 -->
@@ -338,15 +352,20 @@
                     </div>
 
                     <!-- 4. 강점 지능별 맞춤 특징 및 가정 연계 놀이 가이드 -->
-                    <div class="space-y-3.5">
-                        <div class="border-t border-stone-100 pt-4">
-                            <h3 class="font-title text-lg text-darkBrown flex items-center gap-1.5">
-                                <i class="ph-fill ph-puzzle-piece text-coral text-xl"></i>
-                                <span>강점 지능 맞춤 놀이 가이드</span>
-                            </h3>
-                            <p class="text-[11px] text-warmGray mt-0.5">
-                                상위 강점 지능을 즐겁게 키워줄 일상 속 상호작용법입니다.
-                            </p>
+                    <div id="section-strength-guide" class="bg-white rounded-2xl p-3.5 border border-stone-200/70 space-y-3.5">
+                        <div class="flex items-start justify-between gap-2 pt-1">
+                            <div>
+                                <h3 class="font-title text-lg text-darkBrown flex items-center gap-1.5">
+                                    <i class="ph-fill ph-puzzle-piece text-coral text-xl shrink-0"></i>
+                                    <span>강점 지능 맞춤 놀이 가이드</span>
+                                </h3>
+                                <p class="text-[11px] text-warmGray mt-0.5">
+                                    상위 강점 지능을 즐겁게 키워줄 일상 속 상호작용법입니다.
+                                </p>
+                            </div>
+                            <button type="button" data-capture-target="section-strength-guide" data-capture-label="강점_맞춤가이드" onclick="saveSectionAsImage('section-strength-guide', '강점_맞춤가이드', this)" class="no-print shrink-0 text-[11px] font-bold text-coral bg-softCoral/70 hover:bg-softCoral px-2.5 py-1 rounded-lg border border-coral/30 shadow-2xs flex items-center gap-1 transition-colors whitespace-nowrap">
+                                <i class="ph-bold ph-download-simple"></i> 다운로드
+                            </button>
                         </div>
 
                         <div id="guides-container" class="space-y-3">
@@ -355,15 +374,20 @@
                     </div>
 
                     <!-- 4-2. 약점(성장) 지능 맞춤 보완 놀이 가이드 -->
-                    <div class="space-y-3.5">
-                        <div class="border-t border-stone-100 pt-4">
-                            <h3 class="font-title text-lg text-darkBrown flex items-center gap-1.5">
-                                <i class="ph-fill ph-plant text-orange-500 text-xl"></i>
-                                <span>약점 지능 맞춤 놀이 가이드</span>
-                            </h3>
-                            <p class="text-[11px] text-warmGray mt-0.5">
-                                상대적으로 경험이 적었던 영역을 놀이로 자연스럽게 채워주는 방법입니다.
-                            </p>
+                    <div id="section-weakness-guide" class="bg-white rounded-2xl p-3.5 border border-stone-200/70 space-y-3.5">
+                        <div class="flex items-start justify-between gap-2 pt-1">
+                            <div>
+                                <h3 class="font-title text-lg text-darkBrown flex items-center gap-1.5">
+                                    <i class="ph-fill ph-plant text-orange-500 text-xl shrink-0"></i>
+                                    <span>약점 지능 맞춤 놀이 가이드</span>
+                                </h3>
+                                <p class="text-[11px] text-warmGray mt-0.5">
+                                    상대적으로 경험이 적었던 영역을 놀이로 자연스럽게 채워주는 방법입니다.
+                                </p>
+                            </div>
+                            <button type="button" data-capture-target="section-weakness-guide" data-capture-label="약점_맞춤가이드" onclick="saveSectionAsImage('section-weakness-guide', '약점_맞춤가이드', this)" class="no-print shrink-0 text-[11px] font-bold text-orange-600 bg-orange-50 hover:bg-orange-100 px-2.5 py-1 rounded-lg border border-orange-200 shadow-2xs flex items-center gap-1 transition-colors whitespace-nowrap">
+                                <i class="ph-bold ph-download-simple"></i> 다운로드
+                            </button>
                         </div>
 
                         <div id="weakness-guides-container" class="space-y-3">
@@ -389,8 +413,8 @@
 
         <!-- 하단 푸터 (인쇄 시 숨김) -->
         <footer class="no-print py-5 px-4 text-center border-t border-stone-200/60 bg-white/60">
-            <p class="text-[16.5px] font-medium text-warmGray">
-                나실랑 &amp; BRAINTRAIN
+            <p class="font-title text-[17px] text-warmGray tracking-wide whitespace-nowrap">
+                하버드킨더유치원
             </p>
         </footer>
 
@@ -1173,14 +1197,22 @@
             // 1-2. TOP 3 지능 조합(교집합)에 따른 '비슷한 유형' 렌더링
             renderSimilarTypeSection(top3);
 
-            // 2. 영역별 막대 그래프 렌더링 (높은 순 / 평균 이상: 초록, 평균 미만: 주황)
+            // 2. 영역별 막대 그래프 렌더링 (평균 +1.5 초과: 초록[강점], 평균 ±1.5 이내: 노랑[균형], 평균 -1.5 미만: 주황[약점])
             const GREEN_COLOR = '#2BB694';
+            const YELLOW_COLOR = '#F5B82E';
             const ORANGE_COLOR = '#F97316';
+            const BALANCE_MARGIN = 1.5;
+
             const barsContainer = document.getElementById('score-bars-container');
             barsContainer.innerHTML = sortedResults.map((item, idx) => {
                 const isTop = idx < 3;
-                const isAboveAvg = item.score >= avgScore;
-                const barColor = isAboveAvg ? GREEN_COLOR : ORANGE_COLOR;
+                let barColor = YELLOW_COLOR;
+                if (item.score > avgScore + BALANCE_MARGIN) {
+                    barColor = GREEN_COLOR;
+                } else if (item.score < avgScore - BALANCE_MARGIN) {
+                    barColor = ORANGE_COLOR;
+                }
+
                 return `
                     <div>
                         <div class="flex items-center justify-between text-xs mb-1">
@@ -1314,10 +1346,15 @@
             const section = document.getElementById('similar-type-section');
             section.innerHTML = `
                 <div class="mb-2.5">
-                    <h3 class="font-title text-base text-darkBrown flex items-center gap-1.5 mb-2">
-                        <i class="ph-fill ph-users-four text-coral text-xl"></i>
-                        <span>비슷한 유형</span>
-                    </h3>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <h3 class="font-title text-base text-darkBrown flex items-center gap-1.5">
+                            <i class="ph-fill ph-users-four text-coral text-xl shrink-0"></i>
+                            <span>비슷한 유형</span>
+                        </h3>
+                        <button type="button" data-capture-target="similar-type-section" data-capture-label="비슷한_유형" onclick="saveSectionAsImage('similar-type-section', '비슷한_유형', this)" class="no-print shrink-0 text-[11px] font-bold text-coral bg-white hover:bg-softCoral px-2.5 py-1 rounded-lg border border-coral/30 shadow-2xs flex items-center gap-1 transition-colors whitespace-nowrap">
+                            <i class="ph-bold ph-download-simple"></i> 다운로드
+                        </button>
+                    </div>
                     <div class="flex flex-wrap items-center gap-1">
                         ${comboLabelsHtml}
                     </div>
@@ -1352,7 +1389,11 @@
 
             const labels = results.map(r => r.shortName);
             const dataValues = results.map(r => r.score);
-            const pointColors = results.map(r => r.score >= avgScore ? '#2BB694' : '#F97316');
+            const pointColors = results.map(r => {
+                if (r.score > avgScore + 1.5) return '#2BB694';
+                if (r.score < avgScore - 1.5) return '#F97316';
+                return '#F5B82E';
+            });
 
             radarChartInstance = new Chart(ctx, {
                 type: 'radar',
@@ -1367,50 +1408,50 @@
                         pointBackgroundColor: pointColors,
                         pointBorderColor: '#FFFFFF',
                         pointBorderWidth: 2,
-                        pointRadius: 5,
-                        pointHoverRadius: 7
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    animation: {
-                        duration: 600
-                    },
-                    scales: {
-                        r: {
-                            min: 0,
-                            max: 20,
-                            ticks: {
-                                stepSize: 4,
-                                display: false
-                            },
-                            grid: {
-                                color: 'rgba(0, 0, 0, 0.07)'
-                            },
-                            angleLines: {
-                                color: 'rgba(0, 0, 0, 0.07)'
-                            },
-                            pointLabels: {
-                                font: {
-                                    family: "'Noto Sans KR', sans-serif",
-                                    size: 12,
-                                    weight: '700'
-                                },
-                                color: '#332F2C'
-                            }
-                        }
-                    },
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    }
+        // 특정 결과 항목(섹션)을 개별 이미지로 저장 (html2canvas)
+        async function saveSectionAsImage(elementId, sectionLabel, btnEl) {
+            const targetEl = document.getElementById(elementId);
+            if (!targetEl) {
+                showToast('저장할 항목을 찾지 못했습니다.');
+                return;
+            }
+
+            const btn = btnEl || document.querySelector(`[data-capture-target="${elementId}"]`);
+            const originalHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> 저장 중';
+            }
+
+            try {
+                const canvas = await html2canvas(targetEl, {
+                    scale: 2,
+                    backgroundColor: '#FFFFFF',
+                    useCORS: true,
+                    logging: false,
+                    ignoreElements: (el) => el.classList && el.classList.contains('no-print')
+                });
+
+                const link = document.createElement('a');
+                const safeName = childName.replace(/[^a-zA-Z0-9가-힣]/g, '_') || '우리아이';
+                const safeLabel = (sectionLabel || elementId).replace(/[^a-zA-Z0-9가-힣_]/g, '_');
+                link.download = `${safeName}_${safeLabel}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+
+                showToast(`'${sectionLabel}' 항목이 이미지로 저장되었습니다!`, 'success');
+            } catch (error) {
+                console.error(error);
+                showToast('항목 이미지 저장 중 문제가 발생했습니다. 다시 시도해 주세요.');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHtml;
                 }
-            });
+            }
         }
 
-        // 결과지 이미지로 저장 (html2canvas)
+        // 결과지 전체 이미지로 저장 (html2canvas)
         async function saveResultAsImage() {
             const btn = document.getElementById('btn-save-img');
             const originalHtml = btn.innerHTML;
