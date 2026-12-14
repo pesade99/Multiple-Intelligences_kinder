@@ -1408,6 +1408,46 @@
                         pointBackgroundColor: pointColors,
                         pointBorderColor: '#FFFFFF',
                         pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 20,
+                            ticks: {
+                                stepSize: 5,
+                                display: false
+                            },
+                            grid: {
+                                color: 'rgba(92, 87, 82, 0.15)'
+                            },
+                            angleLines: {
+                                color: 'rgba(92, 87, 82, 0.15)'
+                            },
+                            pointLabels: {
+                                font: {
+                                    family: '"Noto Sans KR", sans-serif',
+                                    size: 11,
+                                    weight: '700'
+                                },
+                                color: '#332F2C'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
         // 특정 결과 항목(섹션)을 개별 이미지로 저장 (html2canvas)
         async function saveSectionAsImage(elementId, sectionLabel, btnEl) {
             const targetEl = document.getElementById(elementId);
